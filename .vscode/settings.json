@@ -1,0 +1,13 @@
+{
+  "cmake.cmakePath": "C:/msys64/mingw64/bin/cmake.exe",
+  "cmake.useCMakePresets": "always",
+  "cmake.preferredGenerators": [
+    "Ninja"
+  ],
+  "C_Cpp.intelliSenseEngine": "disabled",
+  "clangd.arguments": [
+    "--query-driver=C:/msys64/mingw64/bin/g*.exe"
+  ],
+  "files.eol": "\r\n",
+  "files.encoding": "utf8"
+}
