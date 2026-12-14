@@ -9,3 +9,10 @@ add_library(glad STATIC code/lib/glad/src/glad.c)
 target_include_directories(glad SYSTEM PUBLIC code/lib/glad/include)
 target_compile_options(glad PRIVATE -w)
 target_link_libraries(glad PRIVATE ${CMAKE_DL_LIBS})
+
+add_library(glm INTERFACE)
+target_include_directories(glm SYSTEM INTERFACE code/lib/glm)
+
+add_library(stb STATIC code/lib/stb/stb_image.c)
+target_include_directories(stb SYSTEM PUBLIC code/lib/stb)
+target_compile_options(stb PRIVATE -w)
