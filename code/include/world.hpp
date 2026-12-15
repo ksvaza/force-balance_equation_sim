@@ -1,15 +1,12 @@
 #pragma once
 
 #include <glm/glm.hpp>
-#include <unordered_map>
 #include <vector>
 
 #include "general.hpp"
 #include "mesh.hpp"
 #include "texture.hpp"
 #include "window.hpp"
-
-#define MAX_DRAWN_POINTS 128 // must match MAX_POINTS in circles.frag
 
 struct PointMass {
     glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f);
