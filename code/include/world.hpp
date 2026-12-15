@@ -1,10 +1,12 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <unordered_map>
 #include <vector>
 
 #include "general.hpp"
 #include "mesh.hpp"
+#include "texture.hpp"
 #include "window.hpp"
 
 #define MAX_DRAWN_POINTS 128 // must match MAX_POINTS in circles.frag
@@ -17,6 +19,8 @@ struct PointMass {
     float mass = 0.0f;
     float charge = 0.0f;
 
+    VertexAccess vaccess = VertexAccess();
+
     void New(glm::vec3 pos, float mass);
 };
 
@@ -27,6 +31,7 @@ private:
     void BoundPoint(PointMass &p);
 
     Shader worldShader = Shader();
+    Texture pointtex = Texture();
 
     Mesh mesh = Mesh();
     std::size_t pointcountscreenshot = 0;

@@ -30,6 +30,8 @@ target_sources(sim PRIVATE
     code/src/mesh.cpp
     code/src/meshgen.cpp
     code/src/vertex.cpp
+    code/src/texture.cpp
+    code/src/vertexaccess.cpp
 )
 
 target_include_directories(sim PRIVATE

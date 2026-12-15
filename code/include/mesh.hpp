@@ -29,6 +29,7 @@ private:
     std::vector<Vertex> vertices;
     std::vector<Face> faces;
     bool vertexSizeChanged = true;
+    bool verticesChanged = false;
     bool faceSizeChanged = true;
 
     unsigned int vao = 0;
@@ -49,6 +50,12 @@ public:
     void Update();
     void Draw();
     void Print();
+
+    std::size_t GetVertexCount();
+    const std::vector<Vertex>& GetVertices();
+    std::vector<Vertex> GetVertices(std::size_t offset, std::size_t count);
+
+    void UpdateVertices(std::size_t offset, const std::vector<Vertex>& update);
 
     void AppendVertex(Vertex& vertex);
     void AppendFace(Face& face);
@@ -78,3 +85,24 @@ public:
         static void GenerateQuad(Mesh* mesh, float size, float textureRepeat, glm::vec3 normal);
     // --------
 };
+
+class VertexAccess
+{
+private:
+    std::size_t vstart = 0;
+    std::size_t vcount = 0;
+
+    glm::vec3 translation = glm::vec3();
+
+    Mesh* parent = 0;
+
+public:
+    VertexAccess() = default;
+    ~VertexAccess() = default;
+
+    void BindMesh(Mesh &parent, glm::vec3 startpos, std::size_t vertex_start, std::size_t vertex_count);
+
+    void MoveBy(glm::vec3 direction);
+    void MoveTo(glm::vec3 target);
+};
+

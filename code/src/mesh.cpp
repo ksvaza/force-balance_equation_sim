@@ -1,4 +1,5 @@
 #include "mesh.hpp"
+#include <algorithm>
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
@@ -53,6 +54,7 @@ void Mesh::SetCustomShader(std::optional<Shader> shader)
 {
     customShader = shader;
 }
+
 void Mesh::Rebuild()
 {
     if (vertices.empty() || faces.empty()) return;
@@ -81,6 +83,7 @@ void Mesh::Rebuild()
     glBindVertexArray(0);
 
     vertexSizeChanged = false;
+    verticesChanged = false;
     faceSizeChanged = false;
 }
 
@@ -101,12 +104,15 @@ void Mesh::Update()
         glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, faces.size() * sizeof(Face), faces.data());
 
         glBindVertexArray(0);
+
+        verticesChanged = false;
     }
 }
 
 void Mesh::Draw()
 {
     if (vertexSizeChanged || faceSizeChanged) Rebuild();
+    if (verticesChanged) Update();
 
     if (customShader) customShader->Use();
     glBindVertexArray(vao);
@@ -118,6 +124,7 @@ void Mesh::Print()
     printf("\nMesh (vertexCount=%lld, faceCount=%lld)\n", vertices.size(), faces.size());
     printf("\tCustom shader = %s\n", customShader ? "true" : "false");
     printf("\tvertexSizeChanged = %s\n", vertexSizeChanged ? "true" : "false");
+    printf("\verticesChanged = %s\n", verticesChanged ? "true" : "false");
     printf("\tfaceSizeChanged = %s\n", faceSizeChanged ? "true" : "false");
     printf("\tindexCount = %lld\n", indexCount);
     std::size_t i = 0;
@@ -143,6 +150,35 @@ void Mesh::Print()
         );
         i++;
     }
+}
+
+std::size_t Mesh::GetVertexCount()
+{
+    return vertices.size();
+}
+const std::vector<Vertex>& Mesh::GetVertices()
+{
+    return vertices;
+}
+std::vector<Vertex> Mesh::GetVertices(std::size_t offset, std::size_t count)
+{
+    if (offset >= vertices.size()) return {};
+    
+    std::size_t av = vertices.size() - offset;
+    if (count > av) count = av;
+
+    return std::vector<Vertex>(vertices.begin() + offset, vertices.begin() + offset + count);
+}
+
+void Mesh::UpdateVertices(std::size_t offset, const std::vector<Vertex>& update)
+{
+    if (offset >= vertices.size()) return;
+
+    std::size_t count = std::min(update.size(), vertices.size() - offset);
+
+    std::copy_n(update.begin(), count, vertices.begin() + offset);
+
+    verticesChanged = true;
 }
 
 

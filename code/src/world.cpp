@@ -32,6 +32,7 @@ void World::Delete()
 {
     mesh.Delete();
     worldShader.Delete();
+    pointtex.Delete();
 }
 
 void World::AddPointMass(PointMass &point)
@@ -62,11 +63,17 @@ bool World::Initialize()
         return false;
     }
 
+    if (pointtex.Load("res/textures/logo_ikona.png") != 0)
+    {
+        // do nothing ig
+    }
+
     PopulateDefault();
     pointcountscreenshot = points.size();
-    for (std::size_t i = 0; i < pointcountscreenshot; i++)
+    for (PointMass &p : points)
     {
-        Mesh temp = Mesh::Quad(0.2f, points.at(i).position);
+        Mesh temp = Mesh::Quad(0.2f, p.position);
+        p.vaccess.BindMesh(mesh, p.position, mesh.GetVertexCount(), 4);
         mesh.AppendMesh(temp);
     }
     mesh.Rebuild();
@@ -89,11 +96,25 @@ void World::BoundPoint(PointMass &p)
 
 void World::PhysicsUpdate(float deltaTime)
 {
-    (void)deltaTime;
+    static float acc = 0;
 
-    for (/*const*/PointMass &p : points)
+    for (PointMass &p : points)
     {
+        glm::vec3 start = p.position;
+        
+        // dariit fiizku
+
         BoundPoint(p);
+
+        if (p.position != start) p.vaccess.MoveTo(p.position);
+    }
+
+    acc += deltaTime;
+    if (acc >= 2)
+    {
+        mesh.Print();
+        printf("pos.y=%f\n", points.at(2).position.y);
+        acc = 0.0f;
     }
 }
 
@@ -103,6 +124,7 @@ void World::Draw(Window &window)
 
     Shader &sh = worldShader;
     sh.Use();
+    sh.SetInt("diffuseTexture", 0);
     sh.SetMat4
     (
         "view",
@@ -115,5 +137,6 @@ void World::Draw(Window &window)
     );
     sh.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
 
+    pointtex.Bind(0);
     mesh.Draw();
 }
