@@ -102,6 +102,16 @@ void Shader::SetFloat(const char* name, float value)
     glUniform1f(glGetUniformLocation(program, name), value);
 }
 
+void Shader::SetVec2(const char* name, glm::vec2 value)
+{
+    glUniform2fv(glGetUniformLocation(program, name), 1, glm::value_ptr(value));
+}
+
+void Shader::SetVec2Array(const char* name, int count, const glm::vec2* values)
+{
+    glUniform2fv(glGetUniformLocation(program, name), count, glm::value_ptr(*values));
+}
+
 void Shader::SetVec3(const char* name, glm::vec3 value)
 {
     glUniform3fv(glGetUniformLocation(program, name), 1, glm::value_ptr(value));

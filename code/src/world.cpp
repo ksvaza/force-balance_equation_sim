@@ -1,4 +1,8 @@
-#include "general.hpp"
+#include "world.hpp"
+#include "mesh.hpp"
+#include "window.hpp"
+#include <cstdio>
+#include <glad/glad.h>
 #include <cmath>
 #include <glm/detail/qualifier.hpp>
 
@@ -15,12 +19,27 @@ void BoundingBox::Create(glm::vec3 centre, glm::vec3 size)
     this->boundingBoxT = centre + size / glm::vec3(2.0f);
 }
 
-void World::InitDefault()
+World::~World()
+{
+    points.clear();
+}
+
+void World::Delete()
+{
+    mesh.Delete();
+}
+
+void World::AddPointMass(PointMass &point)
+{
+    points.push_back(point);
+}
+
+void World::PopulateDefault()
 {
     PointMass a, b, c, d;
     a.New(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f);
-    b.New(glm::vec3(-sqrt(3), 0.5f, 0.0f), 1.0f);
-    c.New(glm::vec3(sqrt(3), 0.5f, 0.0f), 1.0f);
+    b.New(glm::vec3(-sqrt(3) / 2.0f, 0.5f, 0.0f), 1.0f);
+    c.New(glm::vec3(sqrt(3) / 2.0f, 0.5f, 0.0f), 1.0f);
     d.New(glm::vec3(0.0f, -1.0f, 0.0f), 1.0f);
 
     points.push_back(a);
@@ -29,6 +48,22 @@ void World::InitDefault()
     points.push_back(d);
 
     bounds.Create(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
+}
+
+void World::Initialize()
+{
+    PopulateDefault();
+    pointcountscreenshot = points.size();
+    for (std::size_t i = 0; i < pointcountscreenshot; i++)
+    {
+        Mesh temp = Mesh::Quad(0.2f, points.at(i).position);
+        mesh.AppendMesh(temp);
+    }
+    mesh.Rebuild();
+    mesh.Print();
+
+
+    //mesh.Create(const Vertex *vertices, int vertexCount, const unsigned int *indices, int indexCount)
 }
 
 void World::BoundPoint(PointMass &p)
@@ -45,13 +80,16 @@ void World::BoundPoint(PointMass &p)
 
 void World::PhysicsUpdate(float deltaTime)
 {
-    for (PointMass p : points)
+    (void)deltaTime;
+
+    for (/*const*/PointMass &p : points)
     {
         BoundPoint(p);
     }
 }
 
-void World::Draw()
+void World::Draw(Window &window)
 {
-    
+    (void)window;
+    mesh.Draw();
 }

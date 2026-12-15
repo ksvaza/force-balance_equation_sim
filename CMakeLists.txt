@@ -24,9 +24,12 @@ add_executable(sim)
 
 target_sources(sim PRIVATE
     code/src/main.cpp
-    code/src/general.cpp
+    code/src/world.cpp
     code/src/shader.cpp
     code/src/window.cpp
+    code/src/mesh.cpp
+    code/src/meshgen.cpp
+    code/src/vertex.cpp
 )
 
 target_include_directories(sim PRIVATE

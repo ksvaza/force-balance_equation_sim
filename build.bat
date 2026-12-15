@@ -10,4 +10,6 @@ cmake --preset %PRESET% || exit /b 1
 cmake --build --preset %PRESET% || exit /b 1
 
 cd build\%PRESET%
-triangle.exe
+
+pause
+sim.exe
