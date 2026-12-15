@@ -1,10 +1,14 @@
 #include "world.hpp"
 #include "mesh.hpp"
+#include "shader.hpp"
 #include "window.hpp"
 #include <cstdio>
 #include <glad/glad.h>
 #include <cmath>
 #include <glm/detail/qualifier.hpp>
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_float4x4.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 
 void PointMass::New(glm::vec3 pos, float mass)
@@ -27,6 +31,7 @@ World::~World()
 void World::Delete()
 {
     mesh.Delete();
+    worldShader.Delete();
 }
 
 void World::AddPointMass(PointMass &point)
@@ -50,8 +55,13 @@ void World::PopulateDefault()
     bounds.Create(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
 }
 
-void World::Initialize()
+bool World::Initialize()
 {
+    if (worldShader.Create("res/shaders/world.vert", "res/shaders/world.frag") != 0)
+    {
+        return false;
+    }
+
     PopulateDefault();
     pointcountscreenshot = points.size();
     for (std::size_t i = 0; i < pointcountscreenshot; i++)
@@ -62,8 +72,7 @@ void World::Initialize()
     mesh.Rebuild();
     mesh.Print();
 
-
-    //mesh.Create(const Vertex *vertices, int vertexCount, const unsigned int *indices, int indexCount)
+    return true;
 }
 
 void World::BoundPoint(PointMass &p)
@@ -90,6 +99,21 @@ void World::PhysicsUpdate(float deltaTime)
 
 void World::Draw(Window &window)
 {
-    (void)window;
+    const float scale = 2.0f;
+
+    Shader &sh = worldShader;
+    sh.Use();
+    sh.SetMat4
+    (
+        "view",
+        glm::lookAt(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f))
+    );
+    sh.SetMat4
+    (
+        "projection",
+        glm::ortho(-scale * window.AspectRatio(), scale * window.AspectRatio(), -scale, scale, 0.1f, 10.0f)
+    );
+    sh.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
+
     mesh.Draw();
 }

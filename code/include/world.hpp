@@ -26,6 +26,8 @@ private:
     std::vector<PointMass> points;
     void BoundPoint(PointMass &p);
 
+    Shader worldShader = Shader();
+
     Mesh mesh = Mesh();
     std::size_t pointcountscreenshot = 0;
 
@@ -39,7 +41,7 @@ public:
     World() = default;
     ~World();
 
-    void Initialize();
+    bool Initialize();
     void Delete();
 
     void PhysicsUpdate(float deltaTime);
