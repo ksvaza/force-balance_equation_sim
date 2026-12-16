@@ -28,10 +28,13 @@ target_sources(sim PRIVATE
     code/src/shader.cpp
     code/src/window.cpp
     code/src/mesh.cpp
-    code/src/meshgen.cpp
     code/src/vertex.cpp
     code/src/texture.cpp
-    code/src/vertexaccess.cpp
+    code/src/submesh.cpp
+    code/src/boundingbox.cpp
+    code/src/pointmass.cpp
+    code/src/trimesh.cpp
+    code/src/linemesh.cpp
 )
 
 target_include_directories(sim PRIVATE

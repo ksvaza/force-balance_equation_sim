@@ -2,13 +2,19 @@
 
 #include <glm/glm.hpp>
 #include <vector>
+#include <array>
 
-#include "general.hpp"
-#include "mesh.hpp"
+#include "boundingbox.hpp"
+#include "linemesh.hpp"
+#include "trimesh.hpp"
+#include "submesh.hpp"
 #include "texture.hpp"
+#include "trimesh.hpp"
 #include "window.hpp"
 
-struct PointMass {
+class PointMass
+{
+public:
     glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::vec3 velocity = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::vec3 force = glm::vec3(0.0f, 0.0f, 0.0f);
@@ -16,21 +22,26 @@ struct PointMass {
     float mass = 0.0f;
     float charge = 0.0f;
 
-    VertexAccess vaccess = VertexAccess();
+    BoundingBox boundingbox = BoundingBox();
 
-    void New(glm::vec3 pos, float mass);
+    std::vector<Submesh> submeshes;
+
+    PointMass() = default;
+    PointMass(glm::vec3 position);
+    PointMass(glm::vec3 position, float mass);
 };
 
-
-class World {
+class World
+{
 private:
     std::vector<PointMass> points;
     void BoundPoint(PointMass &p);
 
-    Shader worldShader = Shader();
+    Shader pointShader = Shader(), boundShader = Shader();
     Texture pointtex = Texture();
 
-    Mesh mesh = Mesh();
+    Trimesh pointMesh = Trimesh();
+    Linemesh boundMesh = Linemesh();
     std::size_t pointcountscreenshot = 0;
 
     BoundingBox bounds;
