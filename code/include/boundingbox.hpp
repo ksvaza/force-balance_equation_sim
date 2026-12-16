@@ -17,4 +17,6 @@ public:
 
     void CreateCentre(glm::vec3 centre, glm::vec3 size);
     void CreateMinMax(glm::vec3 min, glm::vec3 max);
+
+    glm::vec3 GetCentre();
 };

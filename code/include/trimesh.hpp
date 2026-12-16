@@ -34,6 +34,9 @@ public:
     static Trimesh Quad(float size);
     static Trimesh Quad(float size, glm::vec3 pos);
 
+    static Trimesh Rectangle(glm::vec2 size);
+    static Trimesh Rectangle(glm::vec2 size, glm::vec3 pos);
+
     // not implemented
         static Trimesh Quad(float size, glm::vec3 pos, glm::vec3 normal);
     // --------

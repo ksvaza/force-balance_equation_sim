@@ -202,6 +202,7 @@ Trimesh Trimesh::Quad(float size)
 
     return m;
 }
+
 Trimesh Trimesh::Quad(float size, glm::vec3 pos)
 {
     Trimesh m = Quad(size);
@@ -213,6 +214,7 @@ Trimesh Trimesh::Quad(float size, glm::vec3 pos)
 
     return m;
 }
+
 Trimesh Trimesh::Quad(float size, glm::vec3 pos, glm::vec3 normal) // not implemented
 {
     (void)size; (void)pos; (void)normal;
@@ -220,6 +222,70 @@ Trimesh Trimesh::Quad(float size, glm::vec3 pos, glm::vec3 normal) // not implem
     Trimesh m = Trimesh();
 
     // nava vel, bija slinkums
+
+    return m;
+}
+
+Trimesh Trimesh::Rectangle(glm::vec2 size)
+{
+    Trimesh m = Trimesh();
+
+    std::vector<Vertex> v;
+    v.reserve(4);
+
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / 2.0f, size.y / 2.0f, 0.0f),
+            glm::vec2(1.0f, 1.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / 2.0f, size.y / -2.0f, 0.0f),
+            glm::vec2(1.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / -2.0f, size.y / -2.0f, 0.0f),
+            glm::vec2(0.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / -2.0f, size.y / 2.0f, 0.0f),
+            glm::vec2(0.0f, 1.0f)
+        )
+    );
+
+    std::vector<Face> f;
+    f.reserve(2);
+    
+    f.push_back(Face({0, 3, 1}));
+    f.push_back(Face({1, 3, 2}));
+
+    m.AppendVertices(v);
+    m.AppendFaces(f);
+
+    return m;
+}
+
+Trimesh Trimesh::Rectangle(glm::vec2 size, glm::vec3 pos)
+{
+    Trimesh m = Rectangle(size);
+
+    for (Vertex &v : m.vertices)
+    {
+        v.position += pos;
+    }
 
     return m;
 }

@@ -204,6 +204,7 @@ Linemesh Linemesh::Quad(float size)
 
     return m;
 }
+
 Linemesh Linemesh::Quad(float size, glm::vec3 pos)
 {
     Linemesh m = Quad(size);
@@ -215,6 +216,7 @@ Linemesh Linemesh::Quad(float size, glm::vec3 pos)
 
     return m;
 }
+
 Linemesh Linemesh::Quad(float size, glm::vec3 pos, glm::vec3 normal) // not implemented
 {
     (void)size; (void)pos; (void)normal;
@@ -222,6 +224,73 @@ Linemesh Linemesh::Quad(float size, glm::vec3 pos, glm::vec3 normal) // not impl
     Linemesh m = Linemesh();
 
     // nava vel, bija slinkums
+
+    return m;
+}
+
+Linemesh Linemesh::Rectangle(glm::vec2 size)
+{
+    Linemesh m = Linemesh();
+
+    std::vector<Vertex> v;
+    v.reserve(4);
+
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / 2.0f, size.y / 2.0f, 0.0f),
+            glm::vec2(1.0f, 1.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / 2.0f, size.y / -2.0f, 0.0f),
+            glm::vec2(1.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / -2.0f, size.y / -2.0f, 0.0f),
+            glm::vec2(0.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            glm::vec3(size.x / -2.0f, size.y / 2.0f, 0.0f),
+            glm::vec2(0.0f, 1.0f)
+        )
+    );
+
+    std::vector<Line> l;
+    l.reserve(5);
+    
+    l.push_back(Line({0, 1}));
+    l.push_back(Line({1, 2}));
+    l.push_back(Line({2, 3}));
+    l.push_back(Line({3, 0}));
+    l.push_back(Line({3, 1}));
+
+    m.AppendVertices(v);
+    m.AppendLines(l);
+
+    return m;
+}
+
+Linemesh Linemesh::Rectangle(glm::vec2 size, glm::vec3 pos)
+{
+    Linemesh m = Rectangle(size);
+
+    for (Vertex &v : m.vertices)
+    {
+        v.position += pos;
+    }
 
     return m;
 }

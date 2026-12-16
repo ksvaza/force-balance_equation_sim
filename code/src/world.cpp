@@ -90,6 +90,10 @@ bool World::Initialize(Window &window)
 
         p.boundingbox = sb.GetBoundingBox();
     }
+
+    Linemesh wb = Linemesh::Rectangle(glm::vec2(bounds.max - bounds.GetCentre()) * glm::vec2(2.0f), bounds.GetCentre());
+    boundMesh.AppendMesh(wb);
+
     pointMesh.Rebuild();
     boundMesh.Rebuild();
 
@@ -122,8 +126,6 @@ void World::PhysicsUpdate(float deltaTime)
         glm::vec3 start = p.position;
         
         if (Inputs::MouseButtonDown(0)) p.position += cur - last;
-        
-        printf("Mouse pos = %.3f, %.3f\n", PixelToScreenSpace(Inputs::MousePosition()).x, PixelToScreenSpace(Inputs::MousePosition()).y);
 
         BoundPoint(p);
 

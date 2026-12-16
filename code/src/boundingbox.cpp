@@ -20,3 +20,8 @@ void BoundingBox::CreateMinMax(glm::vec3 min, glm::vec3 max)
 
     valid = true;
 }
+
+glm::vec3 BoundingBox::GetCentre()
+{
+    return (min + max) / glm::vec3(2.0f);
+}
