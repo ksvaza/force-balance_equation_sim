@@ -21,7 +21,7 @@ int main()
     Inputs::Initialize(window);
 
     World world = World();
-    if (!world.Initialize())
+    if (!world.Initialize(window))
     {
         window.Delete();
         return 1;
@@ -46,7 +46,7 @@ int main()
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT/* | GL_DEPTH_BUFFER_BIT*/);
 
-        world.Draw(window);
+        world.Draw();
 
         Inputs::Update();
 

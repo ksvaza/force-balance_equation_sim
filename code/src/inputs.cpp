@@ -88,11 +88,47 @@ void Inputs::SetMouseStatus(Window& window, GLenum status)
 
 glm::vec2 Inputs::MousePosition()
 {
-
+    return Mouse.MousePosition;
 }
+
 glm::vec2 Inputs::MouseDelta()
 {
+    return Mouse.MouseDeltaPosition;
+}
 
+glm::vec2 Inputs::MouseScroll()
+{
+    return Mouse.MouseScrollOffset;
+}
+
+bool Inputs::MouseButtonDown(int button)
+{
+    return ((button < _MAX_MOUSE_BUTTON_COUNT) && (button >= 0)) ? Mouse.MouseButton[button] : false;
+}
+
+bool Inputs::MouseButtonPressed(int button)
+{
+    return ((button < _MAX_MOUSE_BUTTON_COUNT) && (button >= 0)) ? Mouse.MouseButtonDown[button] : false;
+}
+
+bool Inputs::MouseButtonReleased(int button)
+{
+    return ((button < _MAX_MOUSE_BUTTON_COUNT) && (button >= 0)) ? Mouse.MouseButtonUp[button] : false;
+}
+
+bool Inputs::KeyButtonDown(int key)
+{
+    return ((key < _MAX_KEY_COUNT) && (key >= 0)) ? Keyboard.Key[key] : false;
+}
+
+bool Inputs::KeyButtonPressed(int key)
+{
+    return ((key < _MAX_KEY_COUNT) && (key >= 0)) ? Keyboard.KeyDown[key] : false;
+}
+
+bool Inputs::KeyButtonReleased(int key)
+{
+    return ((key < _MAX_KEY_COUNT) && (key >= 0)) ? Keyboard.KeyUp[key] : false;
 }
 
 // Callbacks

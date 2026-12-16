@@ -163,7 +163,7 @@ Trimesh Trimesh::Quad(float size)
         Vertex
         (
             glm::vec3(size / 2.0f, size / 2.0f, 0.0f),
-            glm::vec2(0.0f, 1.0f)
+            glm::vec2(1.0f, 1.0f)
         )
     );
     v.push_back
@@ -171,14 +171,6 @@ Trimesh Trimesh::Quad(float size)
         Vertex
         (
             glm::vec3(size / 2.0f, size / -2.0f, 0.0f),
-            glm::vec2(0.0f, 0.0f)
-        )
-    );
-    v.push_back
-    (
-        Vertex
-        (
-            glm::vec3(size / -2.0f, size / -2.0f, 0.0f),
             glm::vec2(1.0f, 0.0f)
         )
     );
@@ -186,8 +178,16 @@ Trimesh Trimesh::Quad(float size)
     (
         Vertex
         (
+            glm::vec3(size / -2.0f, size / -2.0f, 0.0f),
+            glm::vec2(0.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
             glm::vec3(size / -2.0f, size / 2.0f, 0.0f),
-            glm::vec2(1.0f, 1.0f)
+            glm::vec2(0.0f, 1.0f)
         )
     );
 

@@ -1,6 +1,7 @@
 #include "world.hpp"
 
 #include "boundingbox.hpp"
+#include "inputs.hpp"
 #include "linemesh.hpp"
 #include "shader.hpp"
 #include "trimesh.hpp"
@@ -52,7 +53,7 @@ void World::PopulateDefault()
     bounds.CreateCentre(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
 }
 
-bool World::Initialize()
+bool World::Initialize(Window &window)
 {
     if (pointShader.Create("res/shaders/world.vert", "res/shaders/world.frag") != 0)
     {
@@ -92,6 +93,8 @@ bool World::Initialize()
     pointMesh.Rebuild();
     boundMesh.Rebuild();
 
+    this->window = &window;
+
     return true;
 }
 
@@ -111,16 +114,23 @@ void World::PhysicsUpdate(float deltaTime)
 {
     static float acc = 0;
 
+    static glm::vec3 last = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
+    glm::vec3 cur = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
+
     for (PointMass &p : points)
     {
         glm::vec3 start = p.position;
         
-        // dariit fiizku
+        if (Inputs::MouseButtonDown(0)) p.position += cur - last;
+        
+        printf("Mouse pos = %.3f, %.3f\n", PixelToScreenSpace(Inputs::MousePosition()).x, PixelToScreenSpace(Inputs::MousePosition()).y);
 
         BoundPoint(p);
 
         if (p.position != start) for (Submesh& s : p.submeshes) s.MoveTo(p.position);
     }
+
+    last = cur;
 
     acc += deltaTime;
     if (acc >= 2)
@@ -131,9 +141,10 @@ void World::PhysicsUpdate(float deltaTime)
     }
 }
 
-void World::Draw(Window &window)
+void World::Draw()
 {
-    const float scale = 2.0f;
+    if (!window) return;
+    Window &w = *window;
 
     // Draw points
     // ----------------------------------------------------------------
@@ -149,7 +160,7 @@ void World::Draw(Window &window)
     sh.SetMat4
     (
         "projection",
-        glm::ortho(-scale * window.AspectRatio(), scale * window.AspectRatio(), -scale, scale, 0.1f, 10.0f)
+        glm::ortho(scale * w.AspectRatio(), -scale * w.AspectRatio(), -scale, scale, 0.1f, 10.0f)
     );
     sh.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
 
@@ -169,7 +180,7 @@ void World::Draw(Window &window)
     sg.SetMat4
     (
         "projection",
-        glm::ortho(-scale * window.AspectRatio(), scale * window.AspectRatio(), -scale, scale, 0.1f, 10.0f)
+        glm::ortho(scale * w.AspectRatio(), -scale * w.AspectRatio(), -scale, scale, 0.1f, 10.0f)
     );
     sg.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
 
@@ -179,11 +190,27 @@ void World::Draw(Window &window)
 // Conversions
 // --------------------------------------------------------------------------------------------------------------------------------
 
-static glm::vec2 WorldToScreenSpace(glm::vec2 world)
+glm::vec2 World::PixelToScreenSpace(glm::vec2 pixel)
 {
-    return {};
+    if (!window) return {};
+    Window &w = *window;
+
+    return glm::vec2
+    (
+        (pixel.x - ((float)w.width / 2.0f)) * 2.0f / (float)w.width,
+        (pixel.y - ((float)w.height / 2.0f)) * 2.0f / (float)w.height
+    );
 }
-static glm::vec2 ScreenToWorldSpace(glm::vec2 screen)
+
+glm::vec2 World::ScreenToWorldSpace(glm::vec2 screen)
 {
-    return {};
+    if (!window) return {};
+    Window &w = *window;
+
+    return glm::vec2(screen.x * scale * w.AspectRatio(), screen.y * scale);
+}
+
+glm::vec2 World::PixelToWorldSpace(glm::vec2 pixel)
+{
+    return ScreenToWorldSpace(PixelToScreenSpace(pixel));
 }

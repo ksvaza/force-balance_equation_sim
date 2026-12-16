@@ -43,7 +43,10 @@ private:
     Linemesh boundMesh = Linemesh();
     std::size_t pointcountscreenshot = 0;
 
-    BoundingBox bounds;
+    BoundingBox bounds = BoundingBox();
+    float scale = 2.0f;
+
+    Window* window = 0;
 
     void PopulateDefault();
 
@@ -53,15 +56,16 @@ public:
     World() = default;
     ~World();
 
-    bool Initialize();
+    bool Initialize(Window &window);
     void Delete();
 
     void PhysicsUpdate(float deltaTime);
-    void Draw(Window &window);
+    void Draw();
 
     // Conversions
     // --------------------------------
 
-    static glm::vec2 WorldToScreenSpace(glm::vec2 world);
-    static glm::vec2 ScreenToWorldSpace(glm::vec2 screen);
+    glm::vec2 PixelToScreenSpace(glm::vec2 pixel);
+    glm::vec2 ScreenToWorldSpace(glm::vec2 screen);
+    glm::vec2 PixelToWorldSpace(glm::vec2 pixel); 
 };

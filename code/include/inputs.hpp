@@ -57,4 +57,13 @@ public:
 
     static glm::vec2 MousePosition();
     static glm::vec2 MouseDelta();
+    static glm::vec2 MouseScroll();
+
+    static bool MouseButtonDown(int button);
+    static bool MouseButtonPressed(int button);
+    static bool MouseButtonReleased(int button);
+
+    static bool KeyButtonDown(int key);
+    static bool KeyButtonPressed(int key);
+    static bool KeyButtonReleased(int key);
 };
