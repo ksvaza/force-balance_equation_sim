@@ -1,27 +1,20 @@
 #include "linemesh.hpp"
+#include "mesh.hpp"
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
 #include <vector>
 
-Linemesh::Linemesh(std::size_t vertexCount, std::size_t lineCount)
+Linemesh::Linemesh(std::size_t vertexCount, std::size_t lineCount) : Mesh(vertexCount)
 {
-    vertices.reserve(vertexCount);
     lines.reserve(lineCount);
 }
 
 void Linemesh::Delete()
 {
-    glDeleteBuffers(1, &ebo);
-    glDeleteBuffers(1, &vbo);
-    glDeleteVertexArrays(1, &vao);
-    vao = 0;
-    vbo = 0;
-    ebo = 0;
-    indexCount = 0;
-
-    vertices.clear();
+    Mesh::Delete();
     lines.clear();
+    lineSizeChanged = true;
 }
 
 void Linemesh::Rebuild()

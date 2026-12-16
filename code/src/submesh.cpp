@@ -66,7 +66,7 @@ const BoundingBox Submesh::GetBoundingBox()
 
     std::vector<Vertex> vv = parent->GetVertices(vstart, vcount);
 
-    glm::vec3 min = glm::vec3(FLT_MAX), max = glm::vec3(FLT_MIN);
+    glm::vec3 min = glm::vec3(FLT_MAX), max = glm::vec3(-FLT_MAX);
     for (Vertex &v : vv)
     {
         if (v.position.x < min.x) min.x = v.position.x;
@@ -93,7 +93,7 @@ float Submesh::GetScale()
 
     glm::vec3 c = GetCentre();
 
-    float scale = FLT_MIN;
+    float scale = 0.0f;
     for (Vertex &v : vv)
     {
         float d = glm::distance(c, v.position);

@@ -1,28 +1,21 @@
 #include "trimesh.hpp"
+#include "mesh.hpp"
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
 #include <vector>
 
 
-Trimesh::Trimesh(std::size_t vertexCount, std::size_t faceCount)
+Trimesh::Trimesh(std::size_t vertexCount, std::size_t faceCount) : Mesh(vertexCount)
 {
-    vertices.reserve(vertexCount);
     faces.reserve(faceCount);
 }
 
 void Trimesh::Delete()
 {
-    glDeleteBuffers(1, &ebo);
-    glDeleteBuffers(1, &vbo);
-    glDeleteVertexArrays(1, &vao);
-    vao = 0;
-    vbo = 0;
-    ebo = 0;
-    indexCount = 0;
-
-    vertices.clear();
+    Mesh::Delete();
     faces.clear();
+    faceSizeChanged = true;
 }
 
 void Trimesh::Rebuild()

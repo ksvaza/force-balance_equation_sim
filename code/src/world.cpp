@@ -76,14 +76,16 @@ bool World::Initialize()
 
         Submesh sb, sc;
         sb.BindParent(pointMesh, p.position, pointMesh.GetVertexCount(), 4);
+        pointMesh.AppendMesh(ttemp);
+
         sc.BindParent(boundMesh, p.position, boundMesh.GetVertexCount(), 4);
-        p.boundingbox = sb.GetBoundingBox();
+        boundMesh.AppendMesh(ltemp);
+
         p.submeshes.reserve(2);
         p.submeshes.push_back(sb);
         p.submeshes.push_back(sc);
 
-        pointMesh.AppendMesh(ttemp);
-        boundMesh.AppendMesh(ltemp);
+        p.boundingbox = sb.GetBoundingBox();
     }
     pointMesh.Rebuild();
     boundMesh.Rebuild();
