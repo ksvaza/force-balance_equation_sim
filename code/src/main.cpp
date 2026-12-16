@@ -3,6 +3,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
+#include "inputs.hpp"
 #include "window.hpp"
 #include "world.hpp"
 
@@ -16,6 +17,8 @@ int main()
         return 1;
     }
     window.SetIcon("res/textures/logo_ikona.png");
+
+    Inputs::Initialize(window);
 
     World world = World();
     if (!world.Initialize())
@@ -44,6 +47,8 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT/* | GL_DEPTH_BUFFER_BIT*/);
 
         world.Draw(window);
+
+        Inputs::Update();
 
         window.EndFrame();
     }

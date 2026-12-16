@@ -1,5 +1,4 @@
 #include "trimesh.hpp"
-#include "mesh.hpp"
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
@@ -78,6 +77,8 @@ void Trimesh::Draw()
     if (verticesChanged) Update();
 
     if (customShader) customShader->Use();
+
+    if (!vao) return;
     glBindVertexArray(vao);
     glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, (void*)0);
 }

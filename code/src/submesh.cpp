@@ -1,5 +1,7 @@
 #include "boundingbox.hpp"
+
 #include "submesh.hpp"
+
 #include <cfloat>
 #include <glm/geometric.hpp>
 
@@ -49,6 +51,7 @@ glm::vec3 Submesh::GetCentre()
     if (!parent) return {};
 
     std::vector<Vertex> vv = parent->GetVertices(vstart, vcount);
+    if (vv.size() <= 0) return {};
 
     glm::vec3 running = glm::vec3();
     for (Vertex &v : vv)

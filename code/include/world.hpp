@@ -2,7 +2,6 @@
 
 #include <glm/glm.hpp>
 #include <vector>
-#include <array>
 
 #include "boundingbox.hpp"
 #include "linemesh.hpp"
@@ -59,4 +58,10 @@ public:
 
     void PhysicsUpdate(float deltaTime);
     void Draw(Window &window);
+
+    // Conversions
+    // --------------------------------
+
+    static glm::vec2 WorldToScreenSpace(glm::vec2 world);
+    static glm::vec2 ScreenToWorldSpace(glm::vec2 screen);
 };

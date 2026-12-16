@@ -1,9 +1,11 @@
 #include "world.hpp"
+
 #include "boundingbox.hpp"
 #include "linemesh.hpp"
 #include "shader.hpp"
 #include "trimesh.hpp"
 #include "window.hpp"
+
 #include <cstdio>
 #include <glad/glad.h>
 #include <cmath>
@@ -172,4 +174,16 @@ void World::Draw(Window &window)
     sg.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
 
     boundMesh.Draw();
+}
+
+// Conversions
+// --------------------------------------------------------------------------------------------------------------------------------
+
+static glm::vec2 WorldToScreenSpace(glm::vec2 world)
+{
+    return {};
+}
+static glm::vec2 ScreenToWorldSpace(glm::vec2 screen)
+{
+    return {};
 }

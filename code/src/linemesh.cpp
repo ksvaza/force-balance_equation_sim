@@ -1,5 +1,4 @@
 #include "linemesh.hpp"
-#include "mesh.hpp"
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
@@ -77,6 +76,8 @@ void Linemesh::Draw()
     if (verticesChanged) Update();
 
     if (customShader) customShader->Use();
+    
+    if (!vao) return;
     glBindVertexArray(vao);
     glDrawElements(GL_LINES, indexCount, GL_UNSIGNED_INT, (void*)0);
 }

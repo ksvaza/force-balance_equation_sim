@@ -35,6 +35,7 @@ target_sources(sim PRIVATE
     code/src/pointmass.cpp
     code/src/trimesh.cpp
     code/src/linemesh.cpp
+    code/src/inputs.cpp
 )
 
 target_include_directories(sim PRIVATE
