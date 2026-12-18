@@ -6,34 +6,17 @@
 #include "boundingbox.hpp"
 #include "linemesh.hpp"
 #include "trimesh.hpp"
-#include "submesh.hpp"
 #include "texture.hpp"
 #include "trimesh.hpp"
 #include "window.hpp"
-
-class PointMass
-{
-public:
-    glm::vec3 position = glm::vec3(0.0f, 0.0f, 0.0f);
-    glm::vec3 velocity = glm::vec3(0.0f, 0.0f, 0.0f);
-    glm::vec3 force = glm::vec3(0.0f, 0.0f, 0.0f);
-
-    float mass = 0.0f;
-    float charge = 0.0f;
-
-    BoundingBox boundingbox = BoundingBox();
-
-    std::vector<Submesh> submeshes;
-
-    PointMass() = default;
-    PointMass(glm::vec3 position);
-    PointMass(glm::vec3 position, float mass);
-};
+#include "pointmass.hpp"
+#include "spring.hpp"
 
 class World
 {
 private:
     std::vector<PointMass> points;
+    std::vector<Spring> springs;
     void BoundPoint(PointMass &p);
 
     Shader pointShader = Shader(), boundShader = Shader();
@@ -49,6 +32,8 @@ private:
     Window* window = 0;
 
     void PopulateDefault();
+
+    void CheckPointCollision();
 
 public:
     void AddPointMass(PointMass &point);
@@ -66,6 +51,9 @@ public:
     // --------------------------------
 
     glm::vec2 PixelToScreenSpace(glm::vec2 pixel);
+    glm::vec2 PixelToScreenSpace(glm::vec2 pixel, bool delta);
     glm::vec2 ScreenToWorldSpace(glm::vec2 screen);
-    glm::vec2 PixelToWorldSpace(glm::vec2 pixel); 
+    glm::vec2 ScreenToWorldSpace(glm::vec2 screen, bool delta);
+    glm::vec2 PixelToWorldSpace(glm::vec2 pixel);
+    glm::vec2 PixelToWorldSpace(glm::vec2 pixel, bool delta);
 };

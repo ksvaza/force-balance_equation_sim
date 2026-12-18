@@ -36,6 +36,7 @@ target_sources(sim PRIVATE
     code/src/trimesh.cpp
     code/src/linemesh.cpp
     code/src/inputs.cpp
+    code/src/spring.cpp
 )
 
 target_include_directories(sim PRIVATE

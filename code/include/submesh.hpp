@@ -2,6 +2,7 @@
 
 #include "mesh.hpp"
 #include "boundingbox.hpp"
+#include <vector>
 
 class Submesh
 {
@@ -16,7 +17,11 @@ public:
     Submesh() = default;
     ~Submesh() = default;
 
+    void BindParent(Mesh &parent, std::size_t vertex_start, std::size_t vertex_count);
     void BindParent(Mesh &parent, glm::vec3 startpos, std::size_t vertex_start, std::size_t vertex_count);
+
+    std::vector<Vertex> GetVertices();
+    void UpdateVertices(std::vector<Vertex>& verticies);
 
     void MoveBy(glm::vec3 direction);
     void MoveTo(glm::vec3 target);

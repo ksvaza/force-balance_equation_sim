@@ -1,4 +1,5 @@
 #include "linemesh.hpp"
+
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
@@ -291,6 +292,27 @@ Linemesh Linemesh::Rectangle(glm::vec2 size, glm::vec3 pos)
     {
         v.position += pos;
     }
+
+    return m;
+}
+
+Linemesh Linemesh::Segment(glm::vec3 a, glm::vec3 b)
+{
+    Linemesh m = Linemesh();
+
+    std::vector<Vertex> v;
+    v.reserve(2);
+
+    v.push_back(Vertex(a));
+    v.push_back(Vertex(b));
+
+    std::vector<Line> l;
+    l.reserve(1);
+    
+    l.push_back(Line({0, 1}));
+
+    m.AppendVertices(v);
+    m.AppendLines(l);
 
     return m;
 }

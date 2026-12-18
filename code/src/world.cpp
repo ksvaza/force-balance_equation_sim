@@ -4,6 +4,7 @@
 #include "inputs.hpp"
 #include "linemesh.hpp"
 #include "shader.hpp"
+#include "spring.hpp"
 #include "trimesh.hpp"
 #include "window.hpp"
 
@@ -13,6 +14,7 @@
 #include <glm/detail/qualifier.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/vector_float3.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 World::~World()
@@ -39,16 +41,34 @@ void World::AddPointMass(PointMass &point) // very fake and static
 void World::PopulateDefault()
 {
     PointMass
-        a(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f),
+        a(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, true),
         b(glm::vec3(-sqrt(3) / 2.0f, 0.5f, 0.0f), 1.0f),
         c(glm::vec3(sqrt(3) / 2.0f, 0.5f, 0.0f), 1.0f),
         d(glm::vec3(0.0f, -1.0f, 0.0f), 1.0f)
     ;
 
+    points.reserve(4);
     points.push_back(a);
     points.push_back(b);
     points.push_back(c);
     points.push_back(d);
+
+    Spring
+        s1(points[0], points[1], 1.0f, 100.0f),
+        s2(points[0], points[2], 1.0f, 100.0f),
+        s3(points[0], points[3], 1.0f, 100.0f),
+        s4(points[1], points[2], 1.0f, 100.0f),
+        s5(points[1], points[3], 1.0f, 100.0f),
+        s6(points[2], points[3], 1.0f, 100.0f)
+    ;
+
+    springs.reserve(6);
+    springs.push_back(s1);
+    springs.push_back(s2);
+    springs.push_back(s3);
+    springs.push_back(s4);
+    springs.push_back(s5);
+    springs.push_back(s6);
 
     bounds.CreateCentre(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
 }
@@ -74,7 +94,7 @@ bool World::Initialize(Window &window)
     pointcountscreenshot = points.size();
     for (PointMass &p : points)
     {
-        Trimesh ttemp = Trimesh::Quad(0.2f, p.position);
+        Trimesh ttemp = Trimesh::Quad(p.radius * 2.0f, p.position);
         Linemesh ltemp = Linemesh::Quad(0.2f, p.position);
 
         Submesh sb, sc;
@@ -89,6 +109,16 @@ bool World::Initialize(Window &window)
         p.submeshes.push_back(sc);
 
         p.boundingbox = sb.GetBoundingBox();
+    }
+    for (Spring &s : springs)
+    {
+        Linemesh ltemp = Linemesh::Segment(s.PointA().position, s.PointB().position);
+
+        Submesh sm;
+        sm.BindParent(boundMesh, boundMesh.GetVertexCount(), 2);
+        boundMesh.AppendMesh(ltemp);
+
+        s.submeshes.push_back(sm);
     }
 
     Linemesh wb = Linemesh::Rectangle(glm::vec2(bounds.max - bounds.GetCentre()) * glm::vec2(2.0f), bounds.GetCentre());
@@ -116,31 +146,38 @@ void World::BoundPoint(PointMass &p)
 
 void World::PhysicsUpdate(float deltaTime)
 {
-    static float acc = 0;
-
     static glm::vec3 last = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
     glm::vec3 cur = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
+
+    for (Spring &s : springs)
+    {
+        s.ApplyForces();
+    }
 
     for (PointMass &p : points)
     {
         glm::vec3 start = p.position;
+
+        p.force += glm::vec3(0.0f, -9.81f * p.mass, 0.0f);
+
+        p.StepPosition(deltaTime);
         
-        if (Inputs::MouseButtonDown(0)) p.position += cur - last;
+        if (Inputs::MouseButtonDown(0))
+        {
+            p.position += cur - last;
+            p.velocity = glm::vec3(0.0f);
+        }
 
         BoundPoint(p);
 
-        if (p.position != start) for (Submesh& s : p.submeshes) s.MoveTo(p.position);
+        if (p.position != start) p.UpdateSubmeshes();
     }
+
+    for (Spring &s : springs) s.UpdateSubmeshes();
+
+    //points[1].Print();
 
     last = cur;
-
-    acc += deltaTime;
-    if (acc >= 2)
-    {
-        pointMesh.Print();
-        printf("pos.y=%f\n", points.at(2).position.y);
-        acc = 0.0f;
-    }
 }
 
 void World::Draw()
@@ -204,6 +241,23 @@ glm::vec2 World::PixelToScreenSpace(glm::vec2 pixel)
     );
 }
 
+glm::vec2 World::PixelToScreenSpace(glm::vec2 pixel, bool delta)
+{
+    if (!window) return {};
+    Window &w = *window;
+
+    if (!delta) return glm::vec2
+    (
+        (pixel.x - ((float)w.width / 2.0f)) * 2.0f / (float)w.width,
+        (pixel.y - ((float)w.height / 2.0f)) * 2.0f / (float)w.height
+    );
+    else return glm::vec2
+    (
+        pixel.x / (float)w.width,
+        pixel.y / (float)w.height
+    );
+}
+
 glm::vec2 World::ScreenToWorldSpace(glm::vec2 screen)
 {
     if (!window) return {};
@@ -212,7 +266,21 @@ glm::vec2 World::ScreenToWorldSpace(glm::vec2 screen)
     return glm::vec2(screen.x * scale * w.AspectRatio(), screen.y * scale);
 }
 
+glm::vec2 World::ScreenToWorldSpace(glm::vec2 screen, bool delta)
+{
+    if (!window) return {};
+    Window &w = *window;
+
+    (void)delta;
+    return glm::vec2(screen.x * scale * w.AspectRatio(), screen.y * scale);
+}
+
 glm::vec2 World::PixelToWorldSpace(glm::vec2 pixel)
 {
     return ScreenToWorldSpace(PixelToScreenSpace(pixel));
+}
+
+glm::vec2 World::PixelToWorldSpace(glm::vec2 pixel, bool delta)
+{
+    return ScreenToWorldSpace(PixelToScreenSpace(pixel, delta), delta);
 }

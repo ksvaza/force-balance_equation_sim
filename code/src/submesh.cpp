@@ -5,12 +5,35 @@
 #include <cfloat>
 #include <glm/geometric.hpp>
 
+void Submesh::BindParent(Mesh &parent, std::size_t vertex_start, std::size_t vertex_count)
+{
+    this->parent = &parent;
+    vstart = vertex_start;
+    vcount = vertex_count;
+}
+
 void Submesh::BindParent(Mesh &parent, glm::vec3 startpos, std::size_t vertex_start, std::size_t vertex_count)
 {
     this->parent = &parent;
     vstart = vertex_start;
     vcount = vertex_count;
     translation = startpos;
+}
+
+std::vector<Vertex> Submesh::GetVertices()
+{
+    if (!parent) return {};
+
+    return parent->GetVertices(vstart, vcount);
+}
+
+void Submesh::UpdateVertices(std::vector<Vertex>& verticies)
+{
+    if (!parent) return;
+
+    if (verticies.size() > vcount) verticies.resize(vcount);
+
+    parent->UpdateVertices(vstart, verticies);
 }
 
 void Submesh::MoveBy(glm::vec3 direction)

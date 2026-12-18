@@ -37,6 +37,8 @@ public:
     static Linemesh Rectangle(glm::vec2 size);
     static Linemesh Rectangle(glm::vec2 size, glm::vec3 pos);
 
+    static Linemesh Segment(glm::vec3 a, glm::vec3 b);
+
     // not implemented
         static Linemesh Quad(float size, glm::vec3 pos, glm::vec3 normal);
     // --------
