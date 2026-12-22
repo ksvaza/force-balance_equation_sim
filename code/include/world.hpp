@@ -12,12 +12,19 @@
 #include "pointmass.hpp"
 #include "spring.hpp"
 
+using Target = PointMass*;
+
 class World
 {
 private:
     std::vector<PointMass> points;
     std::vector<Spring> springs;
+    Spring* mouseSpring = 0;
+    PointMass* mousePoint = 0;
     void BoundPoint(PointMass &p);
+
+    std::vector<Target> mouseTargets; // functionally only the first works
+    bool CheckForTargets();
 
     Shader pointShader = Shader(), boundShader = Shader();
     Texture pointtex = Texture();

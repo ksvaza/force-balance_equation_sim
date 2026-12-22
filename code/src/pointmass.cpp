@@ -1,6 +1,6 @@
 #include "pointmass.hpp"
-#include "world.hpp"
 
+#include <glm/geometric.hpp>
 #include <stdio.h>
 
 PointMass::PointMass(bool fixed)
@@ -55,6 +55,16 @@ void PointMass::StepPosition(float dt)
 
     // ----------------------------------------------------------------
     // next https://en.wikipedia.org/wiki/Verlet_integration
+}
+
+bool PointMass::CheckCollision(Ray &ray)
+{
+    glm::vec3 m = glm::vec3(ray.pos, 0.0f);
+    return
+        ((position.x + radius) >= m.x) && (m.x >= (position.x - radius)) &&
+        ((position.y + radius) >= m.y) && (m.y >= (position.y - radius)) &&
+        glm::distance(m, position) <= radius
+    ;
 }
 
 void PointMass::Print()

@@ -31,6 +31,12 @@ public:
     void LinkPointA(PointMass &a);
     void LinkPointB(PointMass &b);
 
+    void UnlinkPointA();
+    void UnlinkPointB();
+
+    bool IsPointALinked();
+    bool IsPointBLinked();
+
     const PointMass& PointA();
     const PointMass& PointB();
 

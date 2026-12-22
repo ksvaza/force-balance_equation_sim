@@ -5,6 +5,7 @@
 
 #include "boundingbox.hpp"
 #include "submesh.hpp"
+#include "ray.hpp"
 
 class PointMass
 {
@@ -24,6 +25,7 @@ public:
 
     PointMass() = default;
     explicit PointMass(bool fixed);
+    PointMass(bool fixed, float radius) : fixed(fixed), radius(radius) {} 
     explicit PointMass(glm::vec3 position);
     PointMass(glm::vec3 position, bool fixed);
     PointMass(glm::vec3 position, float mass);
@@ -32,6 +34,8 @@ public:
     void UpdateSubmeshes();
 
     void StepPosition(float dt);
+
+    bool CheckCollision(Ray &ray);
 
     void Print();
 };

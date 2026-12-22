@@ -3,6 +3,7 @@
 #include "boundingbox.hpp"
 #include "inputs.hpp"
 #include "linemesh.hpp"
+#include "pointmass.hpp"
 #include "shader.hpp"
 #include "spring.hpp"
 #include "trimesh.hpp"
@@ -14,6 +15,7 @@
 #include <glm/detail/qualifier.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_float4x4.hpp>
+#include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -38,37 +40,60 @@ void World::AddPointMass(PointMass &point) // very fake and static
     points.push_back(point);
 }
 
+bool World::CheckForTargets()
+{
+    mouseTargets.clear();
+    Ray r = Ray(PixelToWorldSpace(Inputs::MousePosition()));
+
+    for (PointMass &p : points) if (p.CheckCollision(r))
+    {
+        mouseTargets.push_back(&p);
+    }
+
+    return mouseTargets.size() > 0;
+}
+
 void World::PopulateDefault()
 {
     PointMass
         a(glm::vec3(0.0f, 0.0f, 0.0f), 0.2f, false),
         b(glm::vec3(-sqrt(3) / 2.0f, 0.5f, 0.0f), 0.2f),
         c(glm::vec3(sqrt(3) / 2.0f, 0.5f, 0.0f), 0.2f),
-        d(glm::vec3(0.0f, -1.0f, 0.0f), 0.2f)
+        d(glm::vec3(0.0f, -1.0f, 0.0f), 0.2f),
+        mp(true, 0.01f);
     ;
 
-    points.reserve(4);
+    points.reserve(4 + 1);
+    points.push_back(mp);
     points.push_back(a);
     points.push_back(b);
     points.push_back(c);
     points.push_back(d);
 
+    mousePoint = &points[0];
+
     Spring
-        s1(points[0], points[1], 1.0f, 100.0f, 0.1f),
-        s2(points[0], points[2], sqrtf(2), 100.0f, 0.1f),
-        s3(points[0], points[3], 1.0f, 100.0f, 0.1f),
-        s4(points[1], points[2], 1.0f, 100.0f, 0.1f),
-        s5(points[1], points[3], sqrtf(2), 100.0f, 0.1f),
-        s6(points[2], points[3], 1.0f, 100.0f, 0.1f)
+        s1(points[1], points[2], 1.0f, 100.0f, 0.1f),
+        s2(points[1], points[3], sqrtf(2), 100.0f, 0.1f),
+        s3(points[1], points[4], 1.0f, 100.0f, 0.1f),
+        s4(points[2], points[3], 1.0f, 100.0f, 0.1f),
+        s5(points[2], points[4], sqrtf(2), 100.0f, 0.1f),
+        s6(points[3], points[4], 1.0f, 100.0f, 0.1f),
+        ms(0.0f, 100.0f, 10.0f);
     ;
 
-    springs.reserve(6);
+    springs.reserve(6 + 1);
+    springs.push_back(ms);
     springs.push_back(s1);
     springs.push_back(s2);
     springs.push_back(s3);
     springs.push_back(s4);
     springs.push_back(s5);
     springs.push_back(s6);
+
+    mouseSpring = &springs[0];
+    mouseSpring->LinkPointA(*mousePoint);
+
 
     bounds.CreateCentre(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
 }
@@ -95,7 +120,7 @@ bool World::Initialize(Window &window)
     for (PointMass &p : points)
     {
         Trimesh ttemp = Trimesh::Quad(p.radius * 2.0f, p.position);
-        Linemesh ltemp = Linemesh::Quad(0.2f, p.position);
+        Linemesh ltemp = Linemesh::Quad(p.radius * 2.0f, p.position);
 
         Submesh sb, sc;
         sb.BindParent(pointMesh, p.position, pointMesh.GetVertexCount(), 4);
@@ -112,7 +137,12 @@ bool World::Initialize(Window &window)
     }
     for (Spring &s : springs)
     {
-        Linemesh ltemp = Linemesh::Segment(s.PointA().position, s.PointB().position);
+        Linemesh ltemp;
+        if (s.IsPointALinked() && s.IsPointBLinked()) ltemp = Linemesh::Segment(s.PointA().position, s.PointB().position);
+        else if (!s.IsPointALinked()) ltemp = Linemesh::Segment(s.PointB().position, s.PointB().position);
+        else if (!s.IsPointBLinked()) ltemp = Linemesh::Segment(s.PointA().position, s.PointA().position);
+        else continue;
+        
 
         Submesh sm;
         sm.BindParent(boundMesh, boundMesh.GetVertexCount(), 2);
@@ -150,6 +180,25 @@ void World::BoundPoint(PointMass &p)
 
 void World::PhysicsUpdate(float deltaTime)
 {
+    if (mouseSpring)
+    {
+        if (Inputs::MouseButtonPressed(0) && CheckForTargets())
+        {
+            mouseSpring->LinkPointB(*mouseTargets[0]);
+        }
+        else if (Inputs::MouseButtonReleased(0))
+        {
+            mouseSpring->UnlinkPointB();
+            mouseTargets.clear();
+        }
+
+        if (mousePoint && mouseSpring->IsPointBLinked())
+        {
+            mousePoint->position = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0);
+            mousePoint->UpdateSubmeshes();
+        }
+    }   
+
     static glm::vec3 last = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
     glm::vec3 cur = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
 
@@ -166,11 +215,11 @@ void World::PhysicsUpdate(float deltaTime)
 
         p.StepPosition(deltaTime);
         
-        if (Inputs::MouseButtonDown(0))
-        {
-            p.position += cur - last;
-            p.velocity = glm::vec3(0.0f);
-        }
+        // if (Inputs::MouseButtonDown(0))
+        // {
+        //     p.position += cur - last;
+        //     p.velocity = glm::vec3(0.0f);
+        // }
 
         BoundPoint(p);
 

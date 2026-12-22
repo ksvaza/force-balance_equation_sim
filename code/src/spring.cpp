@@ -3,6 +3,7 @@
 #include "mesh.hpp"
 #include "submesh.hpp"
 
+#include <glm/ext/vector_float3.hpp>
 #include <glm/geometric.hpp>
 #include <vector>
 
@@ -50,14 +51,32 @@ Spring::Spring(PointMass &a, PointMass &b, float restlen, float stiffness, float
 
 void Spring::UpdateSubmeshes()
 {
-    if (!a || !b) return;
     for (Submesh &s : submeshes)
     {        
         std::vector<Vertex> vs = s.GetVertices();
         if (vs.size() != 2) continue;
 
-        vs[0].position = a->position;
-        vs[1].position = b->position;
+        if (!a && !b)
+        {
+            vs[0].position = glm::vec3();
+            vs[1].position = glm::vec3();
+        }
+        else if (!a)
+        {
+            vs[0].position = b->position;
+            vs[1].position = b->position;
+        }
+        else if (!b)
+        {
+            vs[0].position = a->position;
+            vs[1].position = a->position;
+        }
+        else
+        {
+            vs[0].position = a->position;
+            vs[1].position = b->position;
+        }
+        
 
         s.UpdateVertices(vs);
     }
@@ -75,6 +94,30 @@ void Spring::LinkPointB(PointMass &b)
     if (this->b) {} // Inform the point?
 
     this->b = &b;
+}
+
+
+void Spring::UnlinkPointA()
+{
+    if (this->a) {} // Inform the point?
+
+    this->a = 0;
+}
+void Spring::UnlinkPointB()
+{
+    if (this->b) {} // Inform the point?
+
+    this->b = 0;
+}
+
+bool Spring::IsPointALinked()
+{
+    return a != 0;
+}
+
+bool Spring::IsPointBLinked()
+{
+    return b != 0;
 }
 
 const PointMass& Spring::PointA()
@@ -110,6 +153,8 @@ float Spring::GetStiffness()
 
 void Spring::ApplyForces()
 {
+    if (!a || !b) return;
+
     float l = GetLength();
     if (l < 0.0f) return;
 
