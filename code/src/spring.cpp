@@ -120,12 +120,12 @@ bool Spring::IsPointBLinked()
     return b != 0;
 }
 
-const PointMass& Spring::PointA()
+const PointMass& Spring::GetPointA()
 {
     return *a;
 }
 
-const PointMass& Spring::PointB()
+const PointMass& Spring::GetPointB()
 {
     return *b;
 }

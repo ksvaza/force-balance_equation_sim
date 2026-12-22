@@ -10,7 +10,7 @@ class Vertex
 {
 public:
     Vertex() = default;
-    Vertex(glm::vec3 position);
+    explicit Vertex(glm::vec3 position);
     Vertex(glm::vec3 position, glm::vec3 normal);
     Vertex(glm::vec3 position, glm::vec2 texCoord);
     Vertex(glm::vec3 position, glm::vec3 normal, glm::vec2 texCoord);

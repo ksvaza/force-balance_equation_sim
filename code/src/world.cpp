@@ -43,7 +43,7 @@ void World::AddPointMass(PointMass &point) // very fake and static
 bool World::CheckForTargets()
 {
     mouseTargets.clear();
-    Ray r = Ray(PixelToWorldSpace(Inputs::MousePosition()));
+    Ray r = Ray(PixelToWorldSpace(Inputs::GetMousePosition()));
 
     for (PointMass &p : points) if (p.CheckCollision(r))
     {
@@ -138,9 +138,9 @@ bool World::Initialize(Window &window)
     for (Spring &s : springs)
     {
         Linemesh ltemp;
-        if (s.IsPointALinked() && s.IsPointBLinked()) ltemp = Linemesh::Segment(s.PointA().position, s.PointB().position);
-        else if (!s.IsPointALinked()) ltemp = Linemesh::Segment(s.PointB().position, s.PointB().position);
-        else if (!s.IsPointBLinked()) ltemp = Linemesh::Segment(s.PointA().position, s.PointA().position);
+        if (s.IsPointALinked() && s.IsPointBLinked()) ltemp = Linemesh::Segment(s.GetPointA().position, s.GetPointB().position);
+        else if (!s.IsPointALinked()) ltemp = Linemesh::Segment(s.GetPointB().position, s.GetPointB().position);
+        else if (!s.IsPointBLinked()) ltemp = Linemesh::Segment(s.GetPointA().position, s.GetPointA().position);
         else continue;
         
 
@@ -194,13 +194,13 @@ void World::PhysicsUpdate(float deltaTime)
 
         if (mousePoint && mouseSpring->IsPointBLinked())
         {
-            mousePoint->position = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0);
+            mousePoint->position = glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0);
             mousePoint->UpdateSubmeshes();
         }
     }   
 
-    static glm::vec3 last = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
-    glm::vec3 cur = glm::vec3(PixelToWorldSpace(Inputs::MousePosition()), 0.0f);
+    static glm::vec3 last = glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f);
+    glm::vec3 cur = glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f);
 
     for (Spring &s : springs)
     {

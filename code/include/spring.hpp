@@ -37,8 +37,8 @@ public:
     bool IsPointALinked();
     bool IsPointBLinked();
 
-    const PointMass& PointA();
-    const PointMass& PointB();
+    const PointMass& GetPointA();
+    const PointMass& GetPointB();
 
     float GetLength();
     float GetRestingLength();
