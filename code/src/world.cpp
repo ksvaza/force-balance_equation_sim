@@ -41,10 +41,10 @@ void World::AddPointMass(PointMass &point) // very fake and static
 void World::PopulateDefault()
 {
     PointMass
-        a(glm::vec3(0.0f, 0.0f, 0.0f), 1.0f, true),
-        b(glm::vec3(-sqrt(3) / 2.0f, 0.5f, 0.0f), 1.0f),
-        c(glm::vec3(sqrt(3) / 2.0f, 0.5f, 0.0f), 1.0f),
-        d(glm::vec3(0.0f, -1.0f, 0.0f), 1.0f)
+        a(glm::vec3(0.0f, 0.0f, 0.0f), 0.2f, false),
+        b(glm::vec3(-sqrt(3) / 2.0f, 0.5f, 0.0f), 0.2f),
+        c(glm::vec3(sqrt(3) / 2.0f, 0.5f, 0.0f), 0.2f),
+        d(glm::vec3(0.0f, -1.0f, 0.0f), 0.2f)
     ;
 
     points.reserve(4);
@@ -54,12 +54,12 @@ void World::PopulateDefault()
     points.push_back(d);
 
     Spring
-        s1(points[0], points[1], 1.0f, 100.0f),
-        s2(points[0], points[2], 1.0f, 100.0f),
-        s3(points[0], points[3], 1.0f, 100.0f),
-        s4(points[1], points[2], 1.0f, 100.0f),
-        s5(points[1], points[3], 1.0f, 100.0f),
-        s6(points[2], points[3], 1.0f, 100.0f)
+        s1(points[0], points[1], 1.0f, 100.0f, 0.1f),
+        s2(points[0], points[2], sqrtf(2), 100.0f, 0.1f),
+        s3(points[0], points[3], 1.0f, 100.0f, 0.1f),
+        s4(points[1], points[2], 1.0f, 100.0f, 0.1f),
+        s5(points[1], points[3], sqrtf(2), 100.0f, 0.1f),
+        s6(points[2], points[3], 1.0f, 100.0f, 0.1f)
     ;
 
     springs.reserve(6);
@@ -134,6 +134,7 @@ bool World::Initialize(Window &window)
 
 void World::BoundPoint(PointMass &p)
 {
+    float x = p.position.x, y = p.position.y;
     if (p.position.x > bounds.max.x) p.position.x = bounds.max.x;
     if (p.position.x < bounds.min.x) p.position.x = bounds.min.x;
 
@@ -142,6 +143,9 @@ void World::BoundPoint(PointMass &p)
 
     if (p.position.z > bounds.max.z) p.position.z = bounds.max.z;
     if (p.position.z < bounds.min.z) p.position.z = bounds.min.z;
+
+    if (p.position.x != x) p.velocity.x = 0;
+    if (p.position.y != y) p.velocity.y = 0;
 }
 
 void World::PhysicsUpdate(float deltaTime)

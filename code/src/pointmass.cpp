@@ -48,6 +48,7 @@ void PointMass::StepPosition(float dt)
     glm::vec3 a = force / glm::vec3(mass);
     velocity += a * glm::vec3(dt);
     position += velocity * glm::vec3(dt);
+    velocity *= 0.98;
 
     force = glm::vec3(0.0f);
 

@@ -113,18 +113,16 @@ void Spring::ApplyForces()
     float l = GetLength();
     if (l < 0.0f) return;
 
-    float f = stiffness * (l - restlen);
+    float fs = stiffness * (l - restlen);
     glm::vec3 d = glm::normalize(b->position - a->position); // a --> b
 
+    glm::vec3 g = b->velocity - a->velocity;
 
-    // is ts s?
-    if (b->fixed) a->force += d * glm::vec3(f);
-    if (a->fixed) b->force -= d * glm::vec3(f);
-    else
-    {
-        a->force += d * glm::vec3(f / 2.0f);
-        b->force -= d * glm::vec3(f / 2.0f);
-    }
+    float fd = damping * glm::dot(g, d);
+
+
+    if (!a->fixed) a->force += d * (fs + fd);
+    if (!b->fixed) b->force -= d * (fs + fd);
 
     return; // bet es hz tbf
 }
