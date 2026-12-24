@@ -38,6 +38,10 @@ target_sources(sim PRIVATE
     code/src/inputs.cpp
     code/src/spring.cpp
     code/src/ray.cpp
+    code/src/xpbd.cpp
+    code/src/object.cpp
+    code/src/distance_constraint.cpp
+    code/src/constraint.cpp
 )
 
 target_include_directories(sim PRIVATE

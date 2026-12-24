@@ -5,6 +5,7 @@
 
 #include "boundingbox.hpp"
 #include "linemesh.hpp"
+#include "object.hpp"
 #include "trimesh.hpp"
 #include "texture.hpp"
 #include "trimesh.hpp"
@@ -22,6 +23,8 @@ private:
     Spring* mouseSpring = 0;
     PointMass* mousePoint = 0;
     void BoundPoint(PointMass &p);
+
+    std::vector<DynamicObject> objects;
 
     std::vector<Target> mouseTargets; // functionally only the first works
     bool CheckForTargets();

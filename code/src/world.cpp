@@ -3,6 +3,7 @@
 #include "boundingbox.hpp"
 #include "inputs.hpp"
 #include "linemesh.hpp"
+#include "object.hpp"
 #include "pointmass.hpp"
 #include "shader.hpp"
 #include "spring.hpp"
@@ -31,6 +32,8 @@ void World::Delete()
 
     pointShader.Delete();
     boundShader.Delete();
+
+    for (DynamicObject &o : objects) o.Delete();
     
     pointtex.Delete();
 }
@@ -96,6 +99,11 @@ void World::PopulateDefault()
 
 
     bounds.CreateCentre(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
+
+    Trimesh tm = Trimesh::Quad(1.25f);
+    DynamicObject o(tm, 1.0f);
+    o.SetBounds(bounds);
+    objects.push_back(o);
 }
 
 bool World::Initialize(Window &window)
@@ -219,6 +227,15 @@ void World::PhysicsUpdate(float deltaTime)
         BoundPoint(p);
     }
 
+    for (DynamicObject &o : objects)
+    {
+        o.ResetForce();
+
+        o.ApplyForce(glm::vec3(0.0f, 9.81f, 0.0f));
+
+        o.PhysicsUpdate(deltaTime, 1);
+    }
+
     last = cur;
 }
 
@@ -253,6 +270,10 @@ void World::Draw()
 
     pointtex.Bind(0);
     pointMesh.Draw();
+    for (DynamicObject &o : objects)
+    {
+        o.Draw();
+    }
 
     // Draw point bounding boxes
     // ----------------------------------------------------------------
@@ -270,8 +291,15 @@ void World::Draw()
         glm::ortho(scale * w.AspectRatio(), -scale * w.AspectRatio(), -scale, scale, 0.1f, 10.0f)
     );
     sg.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
+    sg.SetVec3("colour", glm::vec3(0.0f, 1.0f, 0.0f));
 
     boundMesh.Draw();
+
+    sg.SetVec3("colour", glm::vec3(1.0f, 0.0f, 0.0f));
+    for (DynamicObject &o : objects)
+    {
+        o.DrawConstraints();
+    }
 }
 
 // Conversions
