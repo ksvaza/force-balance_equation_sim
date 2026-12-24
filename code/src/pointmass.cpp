@@ -8,69 +8,112 @@ PointMass::PointMass(bool fixed)
     this->fixed = fixed;
 }
 
-PointMass::PointMass(glm::vec3 position)
+PointMass::PointMass(glm::vec3 x)
 {
-    this->position = position;
+    this->x = x;
 }
 
-PointMass::PointMass(glm::vec3 position, bool fixed)
+PointMass::PointMass(glm::vec3 x, bool fixed)
 {
-    this->position = position;
+    this->x = x;
     this->fixed = fixed;
 }
 
-PointMass::PointMass(glm::vec3 position, float mass)
+PointMass::PointMass(glm::vec3 x, float mass)
 {
-    this->position = position;
-    this->mass = mass;
+    this->x = x;
+    SetMass(mass);
 }
 
-PointMass::PointMass(glm::vec3 position, float mass, bool fixed)
+PointMass::PointMass(glm::vec3 x, float mass, bool fixed)
 {
-    this->position = position;
-    this->mass = mass;
+    this->x = x;
+    SetMass(mass);
     this->fixed = fixed;
+}
+
+float PointMass::GetMass()
+{
+    return mass;
+}
+
+void PointMass::SetMass(float mass)
+{
+    this->mass = mass;
+    w = 1.0f / mass;
+}
+
+float PointMass::GetInverseMass()
+{
+    return w;
 }
 
 void PointMass::UpdateSubmeshes()
 {
-    for (Submesh& s : submeshes) s.MoveTo(position);
+    for (Submesh& s : submeshes) s.MoveTo(x);
+}
+
+void PointMass::ResetForce()
+{
+    f_ext = glm::vec3(0.0f);
+}
+
+void PointMass::UpdateVelocity(float dt)
+{
+    v = v + dt * w * f_ext;
+}
+
+void PointMass::UpdateEstimatedPosition(float dt)
+{
+    p = x + v * dt;
+}
+
+void PointMass::UpdatePosition(float dt)
+{
+    v = (p - x) / dt;
+    x = p;
 }
 
 void PointMass::StepPosition(float dt)
 {
-    // symplectic Oiler method
+    // Sigma PBD
     // ----------------------------------------------------------------
-    // source = https://en.wikipedia.org/wiki/Semi-implicit_Euler_method
+    // source = https://matthias-research.github.io/pages/publications/posBasedDyn.pdf
 
     if (fixed) return;
 
-    glm::vec3 a = force / glm::vec3(mass);
-    velocity += a * glm::vec3(dt);
-    position += velocity * glm::vec3(dt);
-    velocity *= 0.98;
+    glm::vec3 a = f_ext * w;
+    v = v + a * dt;
+    
+    // dampVelocity(v)?
+    
+    p = x + v * dt;
+    
+    // generateCollisionContraints(x_i -> p_i)
+    
+    // for i := range(solverIterations)
+    //     projectConstraints()
 
-    force = glm::vec3(0.0f);
+    v = (p - x) / dt;
+    x = p;
 
-
-    // ----------------------------------------------------------------
-    // next https://en.wikipedia.org/wiki/Verlet_integration
+    // velocityUpdate(v)?
 }
 
 bool PointMass::CheckCollision(Ray &ray)
 {
     glm::vec3 m = glm::vec3(ray.pos, 0.0f);
     return
-        ((position.x + radius) >= m.x) && (m.x >= (position.x - radius)) &&
-        ((position.y + radius) >= m.y) && (m.y >= (position.y - radius)) &&
-        glm::distance(m, position) <= radius
+        ((x.x + radius) >= m.x) && (m.x >= (x.x - radius)) &&
+        ((x.y + radius) >= m.y) && (m.y >= (x.y - radius)) &&
+        glm::distance(m, x) <= radius
     ;
 }
 
 void PointMass::Print()
 {
     printf("\nPoint (mass=%f, charge=%f, fixed=%s, radius=%f) \n", mass, charge, fixed ? "true" : "false", radius);
-    printf("\tpos=(%f, %f, %f)\n", position.x, position.y, position.z);
-    printf("\tvel=(%f, %f, %f)\n", velocity.x, velocity.y, velocity.z);
-    printf("\tfor=(%f, %f, %f)\n", force.x, force.y, force.z);
+    printf("\tpos=(%f, %f, %f)\n", x.x, x.y, x.z);
+    printf("\tvel=(%f, %f, %f)\n", v.x, v.y, v.z);
+    printf("\tfor=(%f, %f, %f)\n", f_ext.x, f_ext.y, f_ext.z);
 }

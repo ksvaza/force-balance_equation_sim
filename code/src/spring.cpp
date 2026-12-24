@@ -63,18 +63,18 @@ void Spring::UpdateSubmeshes()
         }
         else if (!a)
         {
-            vs[0].position = b->position;
-            vs[1].position = b->position;
+            vs[0].position = b->x;
+            vs[1].position = b->x;
         }
         else if (!b)
         {
-            vs[0].position = a->position;
-            vs[1].position = a->position;
+            vs[0].position = a->x;
+            vs[1].position = a->x;
         }
         else
         {
-            vs[0].position = a->position;
-            vs[1].position = b->position;
+            vs[0].position = a->x;
+            vs[1].position = b->x;
         }
         
 
@@ -132,7 +132,7 @@ const PointMass& Spring::GetPointB()
 
 float Spring::GetLength()
 {
-    if (a && b) return glm::distance(a->position, b->position);
+    if (a && b) return glm::distance(a->x, b->x);
     return -1.0f; 
 }
 
@@ -159,15 +159,15 @@ void Spring::ApplyForces()
     if (l < 0.0f) return;
 
     float fs = stiffness * (l - restlen);
-    glm::vec3 d = glm::normalize(b->position - a->position); // a --> b
+    glm::vec3 d = glm::normalize(b->x - a->x); // a --> b
 
-    glm::vec3 g = b->velocity - a->velocity;
+    glm::vec3 g = b->v - a->v;
 
     float fd = damping * glm::dot(g, d);
 
 
-    if (!a->fixed) a->force += d * (fs + fd);
-    if (!b->fixed) b->force -= d * (fs + fd);
+    if (!a->fixed) a->f_ext += d * (fs + fd);
+    if (!b->fixed) b->f_ext -= d * (fs + fd);
 
     return; // bet es hz tbf
 }
