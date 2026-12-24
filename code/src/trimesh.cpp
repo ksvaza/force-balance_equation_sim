@@ -5,27 +5,27 @@
 #include <vector>
 
 
-Trimesh::Trimesh(std::size_t vertexCount, std::size_t faceCount) : Mesh(vertexCount)
+Trimesh::Trimesh(std::size_t vertexCount, std::size_t triangleCount) : Mesh(vertexCount)
 {
-    faces.reserve(faceCount);
+    triangles.reserve(triangleCount);
 }
 
 void Trimesh::Delete()
 {
     Mesh::Delete();
-    faces.clear();
-    faceSizeChanged = true;
+    triangles.clear();
+    triangleSizeChanged = true;
 }
 
 void Trimesh::Rebuild()
 {
-    if (vertices.empty() || faces.empty()) return;
+    if (vertices.empty() || triangles.empty()) return;
 
     if (!vao) glGenVertexArrays(1, &vao);
     if (!vbo) glGenBuffers(1, &vbo);
     if (!ebo) glGenBuffers(1, &ebo);
 
-    this->indexCount = faces.size() * 3;
+    this->indexCount = triangles.size() * 3;
 
     glBindVertexArray(vao);
 
@@ -33,7 +33,7 @@ void Trimesh::Rebuild()
     glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_DYNAMIC_DRAW);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexCount * sizeof(unsigned int), faces.data(), GL_DYNAMIC_DRAW);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexCount * sizeof(unsigned int), triangles.data(), GL_DYNAMIC_DRAW);
 
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, position));
     glEnableVertexAttribArray(0);
@@ -46,12 +46,12 @@ void Trimesh::Rebuild()
 
     vertexSizeChanged = false;
     verticesChanged = false;
-    faceSizeChanged = false;
+    triangleSizeChanged = false;
 }
 
 void Trimesh::Update()
 {
-    if (vertexSizeChanged || faceSizeChanged)
+    if (vertexSizeChanged || triangleSizeChanged)
     {
         Rebuild();
     }
@@ -63,7 +63,7 @@ void Trimesh::Update()
         glBufferSubData(GL_ARRAY_BUFFER, 0, vertices.size() * sizeof(Vertex), vertices.data());
 
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, faces.size() * sizeof(Face), faces.data());
+        glBufferSubData(GL_ELEMENT_ARRAY_BUFFER, 0, triangles.size() * sizeof(Triangle), triangles.data());
 
         glBindVertexArray(0);
 
@@ -73,7 +73,7 @@ void Trimesh::Update()
 
 void Trimesh::Draw()
 {
-    if (vertexSizeChanged || faceSizeChanged) Rebuild();
+    if (vertexSizeChanged || triangleSizeChanged) Rebuild();
     if (verticesChanged) Update();
 
     if (customShader) customShader->Use();
@@ -85,11 +85,11 @@ void Trimesh::Draw()
 
 void Trimesh::Print()
 {
-    printf("\nMesh (vertexCount=%lld, faceCount=%lld)\n", vertices.size(), faces.size());
+    printf("\nMesh (vertexCount=%lld, triangleCount=%lld)\n", vertices.size(), triangles.size());
     printf("\tCustom shader = %s\n", customShader ? "true" : "false");
     printf("\tvertexSizeChanged = %s\n", vertexSizeChanged ? "true" : "false");
     printf("\tverticesChanged = %s\n", verticesChanged ? "true" : "false");
-    printf("\tfaceSizeChanged = %s\n", faceSizeChanged ? "true" : "false");
+    printf("\ttriangleSizeChanged = %s\n", triangleSizeChanged ? "true" : "false");
     printf("\tindexCount = %lld\n", indexCount);
     std::size_t i = 0;
     for (const Vertex &v : vertices)
@@ -105,29 +105,38 @@ void Trimesh::Print()
         i++;
     }
     i = 0;
-    for (const Face &f : faces)
+    for (const Triangle &t : triangles)
     {
         printf
         (
-            "\tFace %lld = (%u, %u, %u)\n",
-            i, f.at(0), f.at(1), f.at(2)
+            "\tTriangle %lld = (%u, %u, %u)\n",
+            i, t.at(0), t.at(1), t.at(2)
         );
         i++;
     }
 }
 
-void Trimesh::AppendFace(Face& face)
+std::size_t Trimesh::GetTriangleCount() const
 {
-    faces.push_back(face);
-    faceSizeChanged = true;
+    return triangles.size();
+}
+const std::vector<Triangle>& Trimesh::GetTriangles() const
+{
+    return triangles;
 }
 
-bool Trimesh::AppendFaces(std::vector<Face> faces)
+void Trimesh::AppendTriangle(Triangle& triangle)
 {
-    if (faces.empty()) return false;
+    triangles.push_back(triangle);
+    triangleSizeChanged = true;
+}
 
-    this->faces.insert(this->faces.end(), faces.begin(), faces.end());
-    faceSizeChanged = true;
+bool Trimesh::AppendTriangles(std::vector<Triangle> triangles)
+{
+    if (triangles.empty()) return false;
+
+    this->triangles.insert(this->triangles.end(), triangles.begin(), triangles.end());
+    triangleSizeChanged = true;
 
     return true;
 }
@@ -137,13 +146,13 @@ bool Trimesh::AppendMesh(Trimesh& mesh)
     unsigned int offset = vertices.size();
     if (!AppendVertices(mesh.vertices)) return false;
 
-    std::vector<Face> fs = mesh.faces;
-    for (Face &f : fs) for (unsigned int &i : f)
+    std::vector<Triangle> ts = mesh.triangles;
+    for (Triangle &t : ts) for (unsigned int &i : t)
     {
         i += offset;
     }
 
-    if (!AppendFaces(fs)) return false;
+    if (!AppendTriangles(ts)) return false;
     return true;
 }
 
@@ -191,14 +200,14 @@ Trimesh Trimesh::Quad(float size)
         )
     );
 
-    std::vector<Face> f;
-    f.reserve(2);
+    std::vector<Triangle> t;
+    t.reserve(2);
     
-    f.push_back(Face({0, 3, 1}));
-    f.push_back(Face({1, 3, 2}));
+    t.push_back(Triangle({0, 3, 1}));
+    t.push_back(Triangle({1, 3, 2}));
 
     m.AppendVertices(v);
-    m.AppendFaces(f);
+    m.AppendTriangles(t);
 
     return m;
 }
@@ -266,14 +275,14 @@ Trimesh Trimesh::Rectangle(glm::vec2 size)
         )
     );
 
-    std::vector<Face> f;
-    f.reserve(2);
+    std::vector<Triangle> t;
+    t.reserve(2);
     
-    f.push_back(Face({0, 3, 1}));
-    f.push_back(Face({1, 3, 2}));
+    t.push_back(Triangle({0, 3, 1}));
+    t.push_back(Triangle({1, 3, 2}));
 
     m.AppendVertices(v);
-    m.AppendFaces(f);
+    m.AppendTriangles(t);
 
     return m;
 }

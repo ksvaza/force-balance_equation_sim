@@ -24,6 +24,9 @@ public:
     void Draw() override;
     void Print() override;
 
+    std::size_t GetLineCount() const;
+    const std::vector<Line>& GetLines() const;
+
     void AppendLine(Line& line);
     bool AppendLines(std::vector<Line> lines);
     bool AppendMesh(Linemesh& mesh);

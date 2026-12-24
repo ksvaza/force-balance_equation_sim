@@ -49,12 +49,12 @@ public:
 
     void SetCustomShader(std::optional<Shader> shader);
 
-    std::size_t GetVertexCount();
+    std::size_t GetVertexCount() const;
     const std::vector<Vertex>& GetVertices() const;
-    std::vector<Vertex> GetVertices(std::size_t offset, std::size_t count);
+    std::vector<Vertex> GetVertices(std::size_t offset, std::size_t count) const;
 
     void UpdateVertices(std::size_t offset, const std::vector<Vertex>& update);
 
-    void AppendVertex(Vertex& vertex);
-    bool AppendVertices(std::vector<Vertex> vertices);
+    void AppendVertex(Vertex &vertex);
+    bool AppendVertices(const std::vector<Vertex> &vertices);
 };

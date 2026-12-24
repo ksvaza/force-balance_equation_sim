@@ -116,6 +116,16 @@ void Linemesh::Print()
     }
 }
 
+std::size_t Linemesh::GetLineCount() const
+{
+    return lines.size();
+}
+
+const std::vector<Line>& Linemesh::GetLines() const
+{
+    return lines;
+}
+
 void Linemesh::AppendLine(Line& line)
 {
     lines.push_back(line);
