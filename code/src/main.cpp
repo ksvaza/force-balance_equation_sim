@@ -32,6 +32,7 @@ int main()
     {
         double time = glfwGetTime();
         float deltaTime = (float)(time - lastTime);
+        if (deltaTime > 0.1f) deltaTime = 0.1f;
         lastTime = time;
 
         if (glfwGetKey(window.handle, GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -40,8 +41,7 @@ int main()
         }
 
         window.UpdateSize();
-
-        world.PhysicsUpdate(deltaTime);
+        for (int i = 0; i < 1; i++) world.PhysicsUpdate(deltaTime / 1.0f);
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT/* | GL_DEPTH_BUFFER_BIT*/);

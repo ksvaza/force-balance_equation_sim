@@ -45,7 +45,7 @@ bool World::CheckForTargets()
     mouseTargets.clear();
     Ray r = Ray(PixelToWorldSpace(Inputs::GetMousePosition()));
 
-    for (PointMass &p : points) if (p.CheckCollision(r))
+    for (PointMass &p : points) if (&p != mousePoint &&  p.CheckCollision(r))
     {
         mouseTargets.push_back(&p);
     }
