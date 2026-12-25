@@ -397,7 +397,7 @@ Trimesh Trimesh::Cloth(glm::vec2 size, unsigned int w, unsigned int h, glm::vec3
     {
         Vertex v = Vertex
         (
-            pos + glm::vec3((float)x * x_step, (float)y * y_step, 0.0f),
+            pos + glm::vec3((float)x * x_step, (float)y * y_step, 0.0f) + glm::vec3(-size / 2.0f, 0.0f),
             glm::vec2((w > 1) ? ((float)x / (float)(w - 1)) : 0.0f, (h > 1) ? ((float)y / (float)(h - 1)) : 0.0f)
         );
         vs.push_back(v);
