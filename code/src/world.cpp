@@ -106,6 +106,8 @@ void World::PopulateDefault()
         o(tm, 0.5f),
         o2(tm2, 0.5f)
     ;
+    o.FixVertex(0);
+    o.FixVertex(4);
     o.SetBounds(bounds);
     o2.SetBounds(bounds);
     objects.push_back(o);

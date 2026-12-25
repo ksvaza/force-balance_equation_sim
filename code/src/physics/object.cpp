@@ -95,6 +95,11 @@ float DynamicObject::GetMass() const
     return mass;
 }
 
+void DynamicObject::FixVertex(unsigned int i)
+{
+    if (i < vertices.size()) vertices[i].Fix();
+}
+
 void DynamicObject::Deselect()
 {
     for (int i = 0; i < 3; i++)

@@ -43,6 +43,8 @@ public:
 
     float GetMass() const;
 
+    void FixVertex(unsigned int i);
+
     void Deselect();
     bool CheckCollision(Ray &ray);
     void UpdateDrag(Ray &ray);
