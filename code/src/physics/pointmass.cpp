@@ -1,6 +1,5 @@
 #include "physics/pointmass.hpp"
 
-#include <glm/geometric.hpp>
 #include <stdio.h>
 
 PointMass::PointMass(bool fixed)
@@ -64,11 +63,6 @@ void PointMass::Fix()
     v = glm::vec3(0.0f);
 }
 
-void PointMass::UpdateSubmeshes()
-{
-    for (Submesh& s : submeshes) s.MoveTo(x);
-}
-
 void PointMass::ResetForce()
 {
     f_ext = glm::vec3(0.0f);
@@ -88,42 +82,6 @@ void PointMass::UpdatePosition(float dt)
 {
     v = (p - x) / dt;
     x = p;
-}
-
-void PointMass::StepPosition(float dt)
-{
-    // Sigma PBD
-    // ----------------------------------------------------------------
-    // source = https://matthias-research.github.io/pages/publications/posBasedDyn.pdf
-
-    if (IsFixed()) return;
-
-    glm::vec3 a = f_ext * w;
-    v = v + a * dt;
-    
-    // dampVelocity(v)?
-    
-    p = x + v * dt;
-    
-    // generateCollisionContraints(x_i -> p_i)
-    
-    // for i := range(solverIterations)
-    //     projectConstraints()
-
-    v = (p - x) / dt;
-    x = p;
-
-    // velocityUpdate(v)?
-}
-
-bool PointMass::CheckCollision(Ray &ray)
-{
-    glm::vec3 m = ray.pos;
-    return
-        ((x.x + radius) >= m.x) && (m.x >= (x.x - radius)) &&
-        ((x.y + radius) >= m.y) && (m.y >= (x.y - radius)) &&
-        glm::distance(m, x) <= radius
-    ;
 }
 
 void PointMass::Print()

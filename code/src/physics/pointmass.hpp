@@ -1,11 +1,6 @@
 #pragma once
 
 #include <glm/glm.hpp>
-#include <vector>
-
-#include "geometry/boundingbox.hpp"
-#include "mesh/submesh.hpp"
-#include "geometry/ray.hpp"
 
 class PointMass
 {
@@ -22,10 +17,6 @@ public:
     float charge = 0.0f;
     float radius = 0.1f;
 
-    BoundingBox boundingbox = BoundingBox();
-
-    std::vector<Submesh> submeshes;
-
     PointMass() = default;
     explicit PointMass(bool fixed);
     PointMass(bool fixed, float radius);
@@ -41,15 +32,10 @@ public:
     bool IsFixed();
     void Fix();
 
-    void UpdateSubmeshes();
-
     void ResetForce();
     void UpdateVelocity(float dt);
     void UpdateEstimatedPosition(float dt);
     void UpdatePosition(float dt);
-    void StepPosition(float dt); // deprecated
-
-    bool CheckCollision(Ray &ray);
 
     void Print();
 };

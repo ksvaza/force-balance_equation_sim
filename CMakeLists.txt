@@ -36,7 +36,6 @@ target_sources(sim PRIVATE
     code/src/mesh/trimesh.cpp
     code/src/mesh/linemesh.cpp
     code/src/platform/inputs.cpp
-    code/src/physics/spring.cpp
     code/src/geometry/ray.cpp
     code/src/physics/object.cpp
     code/src/constraints/distance_constraint.cpp

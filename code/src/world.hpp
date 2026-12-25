@@ -10,31 +10,16 @@
 #include "graphics/texture.hpp"
 #include "mesh/trimesh.hpp"
 #include "platform/window.hpp"
-#include "physics/pointmass.hpp"
-#include "physics/spring.hpp"
-
-using Target = PointMass*;
 
 class World
 {
 private:
-    std::vector<PointMass> points;
-    std::vector<Spring> springs;
-    Spring* mouseSpring = 0;
-    PointMass* mousePoint = 0;
-    void BoundPoint(PointMass &p);
-
     std::vector<DynamicObject> objects;
-
-    std::vector<Target> mouseTargets; // functionally only the first works
-    bool CheckForTargets();
 
     Shader pointShader = Shader(), boundShader = Shader();
     Texture pointtex = Texture();
 
-    Trimesh pointMesh = Trimesh();
     Linemesh boundMesh = Linemesh();
-    std::size_t pointcountscreenshot = 0;
 
     BoundingBox bounds = BoundingBox();
     float scale = 2.0f;
@@ -43,13 +28,9 @@ private:
 
     void PopulateDefault();
 
-    void CheckPointCollision();
-
 public:
-    void AddPointMass(PointMass &point);
-
     World() = default;
-    ~World();
+    ~World() = default;
 
     bool Initialize(Window &window);
     void Delete();
