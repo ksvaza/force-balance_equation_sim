@@ -1,7 +1,7 @@
 #pragma once
 
 #include "geometry/boundingbox.hpp"
-#include "constraints/distance_constraint.hpp"
+#include "constraints/constraint.hpp"
 #include "geometry/ray.hpp"
 #include "mesh/trimesh.hpp"
 #include "mesh/linemesh.hpp"

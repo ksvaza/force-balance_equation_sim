@@ -14,7 +14,7 @@ std::optional<glm::vec3> Ray::Intersects(std::array<glm::vec3, 3> triangle)
     glm::vec3 c = triangle[2];
     glm::vec3 p = pos;
 
-    glm::vec3 n = glm::normalize(glm::cross(c - a, b - a));
+    glm::vec3 n = glm::cross(c - a, b - a);
 
     if // winding order
     (

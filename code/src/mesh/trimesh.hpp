@@ -40,6 +40,8 @@ public:
     static Trimesh Rectangle(glm::vec2 size);
     static Trimesh Rectangle(glm::vec2 size, glm::vec3 pos);
 
+    static Trimesh Hexagon(float edge, glm::vec3 pos = glm::vec3());
+
     // not implemented
         static Trimesh Quad(float size, glm::vec3 pos, glm::vec3 normal);
     // --------

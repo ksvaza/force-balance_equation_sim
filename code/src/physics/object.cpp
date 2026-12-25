@@ -50,7 +50,7 @@ void DynamicObject::LoadDistanceConstraints(const Linemesh &mesh)
 
     for (int i = 0; i < 3; i++)
     {
-        MouseConstraint* m = new MouseConstraint(0.75);
+        MouseConstraint* m = new MouseConstraint(0.85f);
         constraints.push_back(m);
     }
 

@@ -298,3 +298,85 @@ Trimesh Trimesh::Rectangle(glm::vec2 size, glm::vec3 pos)
 
     return m;
 }
+
+Trimesh Trimesh::Hexagon(float edge, glm::vec3 pos)
+{
+    Trimesh m = Trimesh();
+
+    std::vector<Vertex> v;
+    v.reserve(7);
+
+    float step = edge * sqrt(3) / 2.0f;
+
+    v.push_back
+    (
+        Vertex
+        (
+            pos,
+            glm::vec2(0.5f, 0.5f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            pos + glm::vec3(edge, 0.0f, 0.0f),
+            glm::vec2(1.0f, 0.5f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            pos + glm::vec3(edge / 2.0f, -step, 0.0f),
+            glm::vec2((1 + 0.5f) / 2.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            pos + glm::vec3(-edge / 2.0f, -step, 0.0f),
+            glm::vec2((1 - 0.5f) / 2.0f, 0.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            pos + glm::vec3(-edge, 0.0f, 0.0f),
+            glm::vec2(0.0f, 0.5f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            pos + glm::vec3(-edge / 2.0f, step, 0.0f),
+            glm::vec2((1 - 0.5f) / 2.0f, 1.0f)
+        )
+    );
+    v.push_back
+    (
+        Vertex
+        (
+            pos + glm::vec3(edge / 2.0f, step, 0.0f),
+            glm::vec2((1 + 0.5f) / 2.0f, 1.0f)
+        )
+    );
+
+    std::vector<Triangle> t;
+    t.reserve(6);
+    
+    t.push_back(Triangle({0, 2, 1}));
+    t.push_back(Triangle({0, 3, 2}));
+    t.push_back(Triangle({0, 4, 3}));
+    t.push_back(Triangle({0, 5, 4}));
+    t.push_back(Triangle({0, 6, 5}));
+    t.push_back(Triangle({0, 1, 6}));
+
+    m.AppendVertices(v);
+    m.AppendTriangles(t);
+
+    return m;
+}

@@ -100,8 +100,8 @@ void World::PopulateDefault()
 
     bounds.CreateCentre(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
 
-    Trimesh tm = Trimesh::Quad(1.25f);
-    DynamicObject o(tm, 1.0f);
+    Trimesh tm = Trimesh::Hexagon(0.75f);
+    DynamicObject o(tm, 0.5f);
     o.SetBounds(bounds);
     objects.push_back(o);
 }
