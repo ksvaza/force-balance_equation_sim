@@ -86,17 +86,17 @@ void Inputs::SetMouseStatus(Window& window, GLenum status)
     Mouse.Status = status;
 }
 
-glm::vec2 Inputs::MousePosition()
+glm::vec2 Inputs::GetMousePosition()
 {
     return Mouse.MousePosition;
 }
 
-glm::vec2 Inputs::MouseDelta()
+glm::vec2 Inputs::GetMouseDelta()
 {
     return Mouse.MouseDeltaPosition;
 }
 
-glm::vec2 Inputs::MouseScroll()
+glm::vec2 Inputs::GetMouseScroll()
 {
     return Mouse.MouseScrollOffset;
 }

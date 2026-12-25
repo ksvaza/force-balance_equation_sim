@@ -10,9 +10,9 @@ Mesh::Mesh(std::size_t vertexCount)
 
 void Mesh::Delete()
 {
-    glDeleteBuffers(1, &ebo);
-    glDeleteBuffers(1, &vbo);
-    glDeleteVertexArrays(1, &vao);
+    if (ebo) glDeleteBuffers(1, &ebo);
+    if (vbo) glDeleteBuffers(1, &vbo);
+    if (vao) glDeleteVertexArrays(1, &vao);
     vao = 0;
     vbo = 0;
     ebo = 0;
@@ -26,7 +26,7 @@ void Mesh::SetCustomShader(std::optional<Shader> shader)
     customShader = shader;
 }
 
-std::size_t Mesh::GetVertexCount()
+std::size_t Mesh::GetVertexCount() const
 {
     return vertices.size();
 }
@@ -35,7 +35,7 @@ const std::vector<Vertex>& Mesh::GetVertices() const
     return vertices;
 }
 
-std::vector<Vertex> Mesh::GetVertices(std::size_t offset, std::size_t count)
+std::vector<Vertex> Mesh::GetVertices(std::size_t offset, std::size_t count) const
 {
     if (offset >= vertices.size()) return {};
     
@@ -62,7 +62,7 @@ void Mesh::AppendVertex(Vertex& vertex)
     vertexSizeChanged = true;
 }
 
-bool Mesh::AppendVertices(std::vector<Vertex> vertices)
+bool Mesh::AppendVertices(const std::vector<Vertex> &vertices)
 {
     if (vertices.empty()) return false;
 

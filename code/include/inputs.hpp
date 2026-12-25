@@ -55,9 +55,9 @@ public:
 
     static void SetMouseStatus(Window& window, GLenum status); // GLFW_CURSOR_DISABLED, GLFW_CURSOR_HIDDEN, GLFW_CURSOR_NORMAL
 
-    static glm::vec2 MousePosition();
-    static glm::vec2 MouseDelta();
-    static glm::vec2 MouseScroll();
+    static glm::vec2 GetMousePosition();
+    static glm::vec2 GetMouseDelta();
+    static glm::vec2 GetMouseScroll();
 
     static bool MouseButtonDown(int button);
     static bool MouseButtonPressed(int button);

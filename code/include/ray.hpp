@@ -8,6 +8,6 @@ public:
     glm::vec2 pos = glm::vec2(); // parallel to z axis    
 
     Ray() = default;
-    Ray(glm::vec2 pos);
+    explicit Ray(glm::vec2 pos);
     ~Ray() = default;
 };

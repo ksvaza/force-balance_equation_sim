@@ -4,17 +4,17 @@
 
 #include <array>
 
-using Face = std::array<unsigned int, 3>;
+using Triangle = std::array<unsigned int, 3>;
 
 class Trimesh : public Mesh
 {
 private:
-    std::vector<Face> faces;
-    bool faceSizeChanged = true;
+    std::vector<Triangle> triangles;
+    bool triangleSizeChanged = true;
 
 public:
     Trimesh() = default;
-    Trimesh(std::size_t vertexCount, std::size_t faceCount);
+    Trimesh(std::size_t vertexCount, std::size_t triangleCount);
     ~Trimesh() override = default;
 
     void Delete() override;
@@ -24,8 +24,11 @@ public:
     void Draw() override;
     void Print() override;
 
-    void AppendFace(Face& face);
-    bool AppendFaces(std::vector<Face> faces);
+    std::size_t GetTriangleCount() const;
+    const std::vector<Triangle>& GetTriangles() const;
+
+    void AppendTriangle(Triangle& triangle);
+    bool AppendTriangles(std::vector<Triangle> triangles);
     bool AppendMesh(Trimesh& mesh);
 
     // MeshGenerator

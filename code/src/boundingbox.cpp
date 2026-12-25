@@ -1,6 +1,6 @@
 #include "boundingbox.hpp"
 
-bool BoundingBox::Valid()
+bool BoundingBox::IsValid()
 {
     return valid;
 }
