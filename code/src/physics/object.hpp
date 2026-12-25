@@ -24,7 +24,7 @@ protected:
 
     float mass = 1.0f;
 
-    const int solverIterations = 5;
+    const int solverIterations = 100;
 
     void LoadDistanceConstraints(const Linemesh &mesh);
     void LoadVertices(const Trimesh &mesh);

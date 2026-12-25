@@ -61,7 +61,7 @@ void DynamicObject::LoadDistanceConstraints(const Linemesh &mesh)
         (
             {l[0], l[1]},
             glm::distance(vs[l[0]].position, vs[l[1]].position),
-            0.5f
+            0.995f
         );
         constraints.push_back(d);
     }
