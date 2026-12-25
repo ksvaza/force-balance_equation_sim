@@ -3,8 +3,8 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-#include "inputs.hpp"
-#include "window.hpp"
+#include "platform/inputs.hpp"
+#include "platform/window.hpp"
 #include "world.hpp"
 
 int main()
