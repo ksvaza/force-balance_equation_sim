@@ -1,4 +1,5 @@
 #include "mesh/trimesh.hpp"
+#include "mesh/mesh.hpp"
 #include <cstdio>
 #include <stddef.h>
 #include <glad/glad.h>
@@ -377,6 +378,79 @@ Trimesh Trimesh::Hexagon(float edge, glm::vec3 pos)
 
     m.AppendVertices(v);
     m.AppendTriangles(t);
+
+    return m;
+}
+
+Trimesh Trimesh::Cloth(glm::vec2 size, unsigned int w, unsigned int h, glm::vec3 pos)
+{
+    Trimesh m = Trimesh();
+    if (!w || !h) return m;
+
+    std::vector<Vertex> vs;
+    vs.reserve(w * h);
+
+    float x_step = (w > 1) ? (size.x / (float)(w - 1)) : 0.0f;
+    float y_step = (h > 1) ? (size.y / (float)(h - 1)) : 0.0f;
+
+    for (unsigned int y = 0; y < h; y++) for (unsigned int x = 0; x < w; x++)
+    {
+        Vertex v = Vertex
+        (
+            pos + glm::vec3((float)x * x_step, (float)y * y_step, 0.0f),
+            glm::vec2((w > 1) ? ((float)x / (float)(w - 1)) : 0.0f, (h > 1) ? ((float)y / (float)(h - 1)) : 0.0f)
+        );
+        vs.push_back(v);
+    }
+
+    std::vector<Triangle> ts;
+    if ((w != 1) && (h != 1)) ts.reserve((w - 1) * (h - 1) * 2);
+    else if (h == 1) ts.reserve(w - 1);
+    else if (w == 1) ts.reserve(h - 1);
+
+    if ((w != 1) && (h != 1)) for (unsigned int y = 0; y < (h - 1); y++) for (unsigned int x = 0; x < (w - 1); x++)
+    {
+        Triangle t1 = ((!(x%2)) == (!(y%2))) ?
+            Triangle{
+                y * w + x,
+                (y + 1) * w + (x + 1),
+                y * w + (x + 1)
+            }:
+            Triangle{
+                y * w + (x + 1),
+                y * w + x,
+                (y + 1) * w + x
+            }
+        ;
+
+        Triangle t2 = (!(x%2) == !(y%2)) ?
+            Triangle{
+                y * w + x,
+                (y + 1) * w + x,
+                (y + 1) * w + (x + 1)
+            }:
+            Triangle{
+                y * w + (x + 1),
+                (y + 1) * w + x,
+                (y + 1) * w + (x + 1)
+            }
+        ;
+        ts.push_back(t1);
+        ts.push_back(t2);
+    }
+    else if (h == 1) for (unsigned int x = 0; x < (w - 1); x++)
+    {
+        Triangle t = {x, x + 1, x};
+        ts.push_back(t);
+    }
+    else if (w == 1) for (unsigned int y = 0; y < (h - 1); y++)
+    {
+        Triangle t = {y, y + 1, y};
+        ts.push_back(t);
+    }
+
+    m.AppendVertices(vs);
+    if ((w != 1) || (h != 1)) m.AppendTriangles(ts);
 
     return m;
 }
