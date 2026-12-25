@@ -261,7 +261,7 @@ void World::PhysicsUpdate(float deltaTime)
     {
         o.ResetForce();
 
-        o.ApplyForce(glm::vec3(0.0f, 9.81f, 0.0f));
+        o.ApplyForce(glm::vec3(0.0f, 9.81f * o.GetMass(), 0.0f));
 
         o.PhysicsUpdate(deltaTime, 1);
     }

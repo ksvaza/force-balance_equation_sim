@@ -41,6 +41,8 @@ public:
     explicit DynamicObject(float mass) : mass(mass) {}
     DynamicObject(const Trimesh &mesh, float mass);
 
+    float GetMass() const;
+
     void Deselect();
     bool CheckCollision(Ray &ray);
     void UpdateDrag(Ray &ray);

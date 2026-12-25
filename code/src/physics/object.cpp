@@ -25,6 +25,7 @@ DynamicObject::DynamicObject(const Trimesh &mesh)
 DynamicObject::DynamicObject(const Trimesh &mesh, float mass)
 {
     LoadTrimesh(mesh);
+    this->mass = mass;
 
     for (PointMass &v : vertices) v.SetMass(mass / (float)vertices.size());
 }
@@ -87,6 +88,11 @@ void DynamicObject::UpdateMouseConstraints(const Triangle &t, glm::vec3 p)
         m->UpdateMousePosition(p);
         m->Activate(vertices, t[i]);
     }
+}
+
+float DynamicObject::GetMass() const
+{
+    return mass;
 }
 
 void DynamicObject::Deselect()
