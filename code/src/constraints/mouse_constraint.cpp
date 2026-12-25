@@ -57,6 +57,7 @@ void MouseConstraint::ProjectConstraint(std::vector<PointMass> &vertices, int n)
     PointMass &p1 = vertices[I[0]];
     float w1 = p1.GetInverseMass();
     float w2 = 0;
+    if (!(w1 + w2)) return;
 
     glm::vec3 dir = (p1.p != mousePos) ? glm::normalize(p1.p - mousePos) : glm::vec3(1.0f, 0.0f, 0.0f);
     float ws = 1.0f / (w1 + w2);

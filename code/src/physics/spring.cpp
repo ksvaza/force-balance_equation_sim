@@ -166,8 +166,8 @@ void Spring::ApplyForces()
     float fd = damping * glm::dot(g, d);
 
 
-    if (!a->fixed) a->f_ext += d * (fs + fd);
-    if (!b->fixed) b->f_ext -= d * (fs + fd);
+    if (!a->IsFixed()) a->f_ext += d * (fs + fd);
+    if (!b->IsFixed()) b->f_ext -= d * (fs + fd);
 
     return; // bet es hz tbf
 }

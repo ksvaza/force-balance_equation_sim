@@ -5,7 +5,13 @@
 
 PointMass::PointMass(bool fixed)
 {
-    this->fixed = fixed;
+    if (fixed) Fix();
+}
+
+PointMass::PointMass(bool fixed, float radius)
+{
+    if (fixed) Fix();
+    this->radius = radius;
 }
 
 PointMass::PointMass(glm::vec3 x)
@@ -16,7 +22,7 @@ PointMass::PointMass(glm::vec3 x)
 PointMass::PointMass(glm::vec3 x, bool fixed)
 {
     this->x = x;
-    this->fixed = fixed;
+    if (fixed) Fix();
 }
 
 PointMass::PointMass(glm::vec3 x, float mass)
@@ -29,7 +35,7 @@ PointMass::PointMass(glm::vec3 x, float mass, bool fixed)
 {
     this->x = x;
     SetMass(mass);
-    this->fixed = fixed;
+    if (fixed) Fix();
 }
 
 float PointMass::GetMass()
@@ -46,6 +52,16 @@ void PointMass::SetMass(float mass)
 float PointMass::GetInverseMass()
 {
     return w;
+}
+
+bool PointMass::IsFixed()
+{
+    return w == 0.0f;
+}
+void PointMass::Fix()
+{
+    w = 0.0f;
+    v = glm::vec3(0.0f);
 }
 
 void PointMass::UpdateSubmeshes()
@@ -80,7 +96,7 @@ void PointMass::StepPosition(float dt)
     // ----------------------------------------------------------------
     // source = https://matthias-research.github.io/pages/publications/posBasedDyn.pdf
 
-    if (fixed) return;
+    if (IsFixed()) return;
 
     glm::vec3 a = f_ext * w;
     v = v + a * dt;
@@ -112,7 +128,7 @@ bool PointMass::CheckCollision(Ray &ray)
 
 void PointMass::Print()
 {
-    printf("\nPoint (mass=%f, charge=%f, fixed=%s, radius=%f) \n", mass, charge, fixed ? "true" : "false", radius);
+    printf("\nPoint (mass=%f, charge=%f, fixed=%s, radius=%f) \n", mass, charge, IsFixed() ? "true" : "false", radius);
     printf("\tpos=(%f, %f, %f)\n", x.x, x.y, x.z);
     printf("\tvel=(%f, %f, %f)\n", v.x, v.y, v.z);
     printf("\tfor=(%f, %f, %f)\n", f_ext.x, f_ext.y, f_ext.z);

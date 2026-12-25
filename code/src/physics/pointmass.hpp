@@ -20,7 +20,6 @@ private:
     float w = 1.0f / mass;
 public:
     float charge = 0.0f;
-    bool fixed = false;
     float radius = 0.1f;
 
     BoundingBox boundingbox = BoundingBox();
@@ -29,7 +28,7 @@ public:
 
     PointMass() = default;
     explicit PointMass(bool fixed);
-    PointMass(bool fixed, float radius) : fixed(fixed), radius(radius) {} 
+    PointMass(bool fixed, float radius);
     explicit PointMass(glm::vec3 position);
     PointMass(glm::vec3 position, bool fixed);
     PointMass(glm::vec3 position, float mass);
@@ -38,6 +37,9 @@ public:
     float GetMass();
     void SetMass(float mass);
     float GetInverseMass();
+
+    bool IsFixed();
+    void Fix();
 
     void UpdateSubmeshes();
 
