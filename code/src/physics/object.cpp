@@ -1,15 +1,19 @@
 #include "physics/object.hpp"
 
 #include "constraints/distance_constraint.hpp"
+#include "constraints/mouse_constraint.hpp"
 #include "mesh/linemesh.hpp"
 #include "mesh/mesh.hpp"
 #include "mesh/meshes.hpp"
 #include "physics/pointmass.hpp"
 #include "mesh/trimesh.hpp"
 
+#include <array>
 #include <cstddef>
+#include <glm/detail/qualifier.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/geometric.hpp>
+#include <optional>
 #include <vector>
 
 
@@ -41,6 +45,15 @@ void DynamicObject::LoadDistanceConstraints(const Linemesh &mesh)
     for (Constraint* &c : constraints) delete c;
     constraints.clear();
 
+    // leave space for three MouseConstraints as well
+    constraints.reserve(3 + mesh.GetLineCount());
+
+    for (int i = 0; i < 3; i++)
+    {
+        MouseConstraint* m = new MouseConstraint(0.75);
+        constraints.push_back(m);
+    }
+
     const std::vector<Vertex> &vs = mesh.GetVertices();
     for (const Line &l : mesh.GetLines())
     {
@@ -48,7 +61,7 @@ void DynamicObject::LoadDistanceConstraints(const Linemesh &mesh)
         (
             {l[0], l[1]},
             glm::distance(vs[l[0]].position, vs[l[1]].position),
-            0.25f
+            0.5f
         );
         constraints.push_back(d);
     }
@@ -63,6 +76,55 @@ void DynamicObject::LoadVertices(const Trimesh &mesh)
     for (const Vertex &v : mesh.GetVertices())
     {
         vertices.push_back(PointMass(v.position));
+    }
+}
+
+void DynamicObject::UpdateMouseConstraints(const Triangle &t, glm::vec3 p)
+{
+    for (int i = 0; i < 3; i++)
+    {
+        MouseConstraint* m = ((MouseConstraint*)constraints[i]);
+        m->UpdateMousePosition(p);
+        m->Activate(vertices, t[i]);
+    }
+}
+
+void DynamicObject::Deselect()
+{
+    for (int i = 0; i < 3; i++)
+    {
+        ((MouseConstraint*)constraints[i])->Deactivate();
+    }
+}
+
+bool DynamicObject::CheckCollision(Ray &ray)
+{
+    const std::vector<Vertex> &vs = object_mesh.GetVertices();
+    for (const Triangle &t : object_mesh.GetTriangles())
+    {
+        std::array<glm::vec3, 3> triangle =
+        {
+            vs[t[0]].position,
+            vs[t[1]].position,
+            vs[t[2]].position
+        };
+
+        std::optional<glm::vec3> p = ray.Intersects(triangle);
+        if (p)
+        {
+            UpdateMouseConstraints(t, p.value());
+            return true;
+        }
+    }
+
+    return false;
+}
+
+void DynamicObject::UpdateDrag(Ray &ray)
+{
+    for (int i = 0; i < 3; i++)
+    {
+        ((MouseConstraint*)constraints[i])->UpdateMousePosition(ray.pos);
     }
 }
 

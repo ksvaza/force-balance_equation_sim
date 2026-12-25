@@ -102,7 +102,7 @@ void PointMass::StepPosition(float dt)
 
 bool PointMass::CheckCollision(Ray &ray)
 {
-    glm::vec3 m = glm::vec3(ray.pos, 0.0f);
+    glm::vec3 m = ray.pos;
     return
         ((x.x + radius) >= m.x) && (m.x >= (x.x - radius)) &&
         ((x.y + radius) >= m.y) && (m.y >= (x.y - radius)) &&

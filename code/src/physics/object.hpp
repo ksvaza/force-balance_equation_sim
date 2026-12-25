@@ -2,6 +2,7 @@
 
 #include "geometry/boundingbox.hpp"
 #include "constraints/distance_constraint.hpp"
+#include "geometry/ray.hpp"
 #include "mesh/trimesh.hpp"
 #include "mesh/linemesh.hpp"
 #include "physics/pointmass.hpp"
@@ -28,6 +29,8 @@ protected:
     void LoadDistanceConstraints(const Linemesh &mesh);
     void LoadVertices(const Trimesh &mesh);
 
+    void UpdateMouseConstraints(const Triangle &t, glm::vec3 p);
+
 public:
     DynamicObject() = default;
     ~DynamicObject() = default;
@@ -37,6 +40,10 @@ public:
     explicit DynamicObject(const Trimesh &mesh);
     explicit DynamicObject(float mass) : mass(mass) {}
     DynamicObject(const Trimesh &mesh, float mass);
+
+    void Deselect();
+    bool CheckCollision(Ray &ray);
+    void UpdateDrag(Ray &ray);
 
     void LoadTrimesh(const Trimesh &mesh);
 

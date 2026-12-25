@@ -46,9 +46,9 @@ void World::AddPointMass(PointMass &point) // very fake and static
 bool World::CheckForTargets()
 {
     mouseTargets.clear();
-    Ray r = Ray(PixelToWorldSpace(Inputs::GetMousePosition()));
+    Ray r = Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
 
-    for (PointMass &p : points) if (&p != mousePoint &&  p.CheckCollision(r))
+    for (PointMass &p : points) if (&p != mousePoint && p.CheckCollision(r))
     {
         mouseTargets.push_back(&p);
     }
@@ -203,6 +203,30 @@ void World::PhysicsUpdate(float deltaTime)
         if (mousePoint && mouseSpring->IsPointBLinked())
         {
             mousePoint->x = glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0);
+        }
+    }
+
+    { // mouse thingies with DynamicObject
+        static bool isDragging = false;
+        if (Inputs::MouseButtonPressed(0))
+        {
+            Ray ray = Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
+            for (DynamicObject &o : objects) if (o.CheckCollision(ray))
+            {
+                isDragging = true;
+                break;
+            }
+        }
+        else if (Inputs::MouseButtonReleased(0))
+        {
+            for (DynamicObject &o : objects) o.Deselect();
+            isDragging = false;
+        }
+
+        if (isDragging)
+        {
+            Ray ray = Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
+            for (DynamicObject &o : objects) o.UpdateDrag(ray);
         }
     }
 
