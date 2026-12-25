@@ -1,14 +1,14 @@
 #include "world.hpp"
 
-#include "boundingbox.hpp"
-#include "inputs.hpp"
-#include "linemesh.hpp"
-#include "object.hpp"
-#include "pointmass.hpp"
-#include "shader.hpp"
-#include "spring.hpp"
-#include "trimesh.hpp"
-#include "window.hpp"
+#include "geometry/boundingbox.hpp"
+#include "platform/inputs.hpp"
+#include "mesh/linemesh.hpp"
+#include "physics/object.hpp"
+#include "physics/pointmass.hpp"
+#include "graphics/shader.hpp"
+#include "physics/spring.hpp"
+#include "mesh/trimesh.hpp"
+#include "platform/window.hpp"
 
 #include <cstdio>
 #include <glad/glad.h>

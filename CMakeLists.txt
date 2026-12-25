@@ -25,28 +25,27 @@ add_executable(sim)
 target_sources(sim PRIVATE
     code/src/main.cpp
     code/src/world.cpp
-    code/src/shader.cpp
-    code/src/window.cpp
-    code/src/mesh.cpp
-    code/src/vertex.cpp
-    code/src/texture.cpp
-    code/src/submesh.cpp
-    code/src/boundingbox.cpp
-    code/src/pointmass.cpp
-    code/src/trimesh.cpp
-    code/src/linemesh.cpp
-    code/src/inputs.cpp
-    code/src/spring.cpp
-    code/src/ray.cpp
-    code/src/xpbd.cpp
-    code/src/object.cpp
-    code/src/distance_constraint.cpp
-    code/src/constraint.cpp
-    code/src/meshes.cpp
+    code/src/graphics/shader.cpp
+    code/src/platform/window.cpp
+    code/src/mesh/mesh.cpp
+    code/src/mesh/vertex.cpp
+    code/src/graphics/texture.cpp
+    code/src/mesh/submesh.cpp
+    code/src/geometry/boundingbox.cpp
+    code/src/physics/pointmass.cpp
+    code/src/mesh/trimesh.cpp
+    code/src/mesh/linemesh.cpp
+    code/src/platform/inputs.cpp
+    code/src/physics/spring.cpp
+    code/src/geometry/ray.cpp
+    code/src/physics/object.cpp
+    code/src/constraints/distance_constraint.cpp
+    code/src/constraints/constraint.cpp
+    code/src/mesh/meshes.cpp
 )
 
 target_include_directories(sim PRIVATE
-    code/include
+    code/src
 )
 
 set_target_properties(sim PROPERTIES
