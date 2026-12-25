@@ -126,13 +126,22 @@ const std::vector<Line>& Linemesh::GetLines() const
     return lines;
 }
 
-void Linemesh::AppendLine(Line& line)
+bool Linemesh::LineExists(const Line &line) const
+{
+    for (const Line &l : lines) if
+        (((l[0] == line[0]) && (l[1] == line[1])) ||
+        ((l[0] == line[1]) && (l[1] == line[0])))
+    return true;
+    return false;
+}
+
+void Linemesh::AppendLine(const Line& line)
 {
     lines.push_back(line);
     lineSizeChanged = true;
 }
 
-bool Linemesh::AppendLines(std::vector<Line> lines)
+bool Linemesh::AppendLines(const std::vector<Line> lines)
 {
     if (lines.empty()) return false;
 

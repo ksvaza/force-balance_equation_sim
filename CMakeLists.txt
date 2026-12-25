@@ -42,6 +42,7 @@ target_sources(sim PRIVATE
     code/src/object.cpp
     code/src/distance_constraint.cpp
     code/src/constraint.cpp
+    code/src/meshes.cpp
 )
 
 target_include_directories(sim PRIVATE

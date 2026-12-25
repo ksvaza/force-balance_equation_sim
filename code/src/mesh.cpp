@@ -10,9 +10,9 @@ Mesh::Mesh(std::size_t vertexCount)
 
 void Mesh::Delete()
 {
-    glDeleteBuffers(1, &ebo);
-    glDeleteBuffers(1, &vbo);
-    glDeleteVertexArrays(1, &vao);
+    if (ebo) glDeleteBuffers(1, &ebo);
+    if (vbo) glDeleteBuffers(1, &vbo);
+    if (vao) glDeleteVertexArrays(1, &vao);
     vao = 0;
     vbo = 0;
     ebo = 0;

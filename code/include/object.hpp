@@ -13,11 +13,11 @@ class DynamicObject
 {
 protected:
     std::vector<PointMass> vertices;
-    std::vector<DistanceConstraint> constraints;
+    std::vector<Constraint*> constraints;
 
     BoundingBox* bounds = 0;
 
-    Trimesh mesh = Trimesh();
+    Trimesh object_mesh = Trimesh();
     Linemesh constraint_mesh = Linemesh();
     void UpdateMesh();
 
@@ -25,8 +25,7 @@ protected:
 
     const int solverIterations = 5;
 
-    bool ConstraintExists(Line link);
-    void GenerateConstraintMesh(const Trimesh &mesh);
+    void LoadDistanceConstraints(const Linemesh &mesh);
     void LoadVertices(const Trimesh &mesh);
 
 public:

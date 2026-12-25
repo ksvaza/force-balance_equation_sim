@@ -26,10 +26,11 @@ public:
 
     std::size_t GetLineCount() const;
     const std::vector<Line>& GetLines() const;
+    bool LineExists(const Line &line) const;
 
-    void AppendLine(Line& line);
-    bool AppendLines(std::vector<Line> lines);
-    bool AppendMesh(Linemesh& mesh);
+    void AppendLine(const Line &line);
+    bool AppendLines(const std::vector<Line> lines);
+    bool AppendMesh(Linemesh &mesh);
 
     // MeshGenerator
     // ----------------

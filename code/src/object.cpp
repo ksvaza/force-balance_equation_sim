@@ -3,6 +3,7 @@
 #include "distance_constraint.hpp"
 #include "linemesh.hpp"
 #include "mesh.hpp"
+#include "meshes.hpp"
 #include "pointmass.hpp"
 #include "trimesh.hpp"
 
@@ -26,53 +27,30 @@ DynamicObject::DynamicObject(const Trimesh &mesh, float mass)
 
 void DynamicObject::Delete()
 {
-    mesh.Delete();
+    object_mesh.Delete();
     constraint_mesh.Delete();
+
+    for (Constraint* &c : constraints) delete c;
+    constraints.clear();
+
+    vertices.clear();
 }
 
-bool DynamicObject::ConstraintExists(Line link)
+void DynamicObject::LoadDistanceConstraints(const Linemesh &mesh)
 {
-    for (DistanceConstraint &c : constraints)
-    {
-        std::vector<unsigned int> I = c.GetIndices();
-        if (I.size() == c.GetCardinality())
-        {
-            if (((I[0] == link[0]) && (I[1] == link[1])) || ((I[0] == link[1]) && (I[1] == link[0]))) return true;
-        }
-    }
-
-    return false;
-}
-
-void DynamicObject::GenerateConstraintMesh(const Trimesh &mesh) // vrbt kkad uz MeshUtils kā Tri->Line funkc pārlikt 
-{
-    constraint_mesh = Linemesh();
+    for (Constraint* &c : constraints) delete c;
     constraints.clear();
 
     const std::vector<Vertex> &vs = mesh.GetVertices();
-    constraint_mesh.AppendVertices(vs);
-    for (const Triangle &t : mesh.GetTriangles())
+    for (const Line &l : mesh.GetLines())
     {
-        Line ls[3] =
-        {
-            {t[0], t[1]},
-            {t[1], t[2]},
-            {t[2], t[0]}
-        };
-
-        for (Line &l : ls) if (!ConstraintExists(l))
-        {
-            constraint_mesh.AppendLine(l);
-            constraints.push_back
-            (
-                DistanceConstraint
-                (
-                    {l[0], l[1]},
-                    glm::distance(vs[l[0]].position, vs[l[1]].position),
-                    0.1f
-                )
-            );
-        }
+        DistanceConstraint* d = new DistanceConstraint
+        (
+            {l[0], l[1]},
+            glm::distance(vs[l[0]].position, vs[l[1]].position),
+            0.25f
+        );
+        constraints.push_back(d);
     }
 }
 
@@ -90,10 +68,15 @@ void DynamicObject::LoadVertices(const Trimesh &mesh)
 
 void DynamicObject::LoadTrimesh(const Trimesh &mesh)
 {
-    this->mesh = mesh;
+    object_mesh.Delete();
+    object_mesh = mesh;
 
     LoadVertices(mesh);
-    GenerateConstraintMesh(mesh);
+
+    constraint_mesh.Delete();
+    constraint_mesh = Meshes::TrimeshToLinemesh(mesh);
+
+    LoadDistanceConstraints(constraint_mesh);
 }
 
 void DynamicObject::ResetForce()
@@ -139,7 +122,7 @@ void DynamicObject::PhysicsUpdate(float dt, int pn)
 
     for (int i = 0; i < solverIterations; i++) 
     {
-        for (Constraint &c : constraints) c.ProjectConstraint(vertices, solverIterations);
+        for (Constraint* &c : constraints) c->ProjectConstraint(vertices, solverIterations);
 
         if (bounds) for (PointMass &p : vertices)
         {
@@ -168,18 +151,18 @@ void DynamicObject::PhysicsUpdate(float dt, int pn)
 
 void DynamicObject::Draw()
 {
-    if (vertices.size() != mesh.GetVertexCount()) return;
+    if (vertices.size() != object_mesh.GetVertexCount()) return;
 
-    std::vector<Vertex> v = mesh.GetVertices();
+    std::vector<Vertex> v = object_mesh.GetVertices();
 
     for (std::size_t i = 0; i < vertices.size(); i++)
     {
         v[i].position = vertices[i].x;
     }
 
-    mesh.UpdateVertices(0, v);
+    object_mesh.UpdateVertices(0, v);
 
-    mesh.Draw();
+    object_mesh.Draw();
 }
 
 void DynamicObject::DrawConstraints()
