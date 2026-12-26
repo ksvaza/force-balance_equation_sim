@@ -43,7 +43,7 @@ int main()
         window.UpdateSize();
         for (int i = 0; i < 1; i++) world.PhysicsUpdate(deltaTime / 1.0f);
 
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClearColor(245.0f / 255.0f, 245.0f / 255.0f, 245.0f / 255.0f, 255.0f / 255.0f); // skyblue
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         world.Draw();
