@@ -78,6 +78,16 @@ void Camera::UpdatePosition(glm::vec3 pos)
     UpdateViewMatrix();
 }
 
+glm::vec3 Camera::GetPosition() const
+{
+    return pos;
+}
+
+glm::vec3 Camera::GetLookDirection() const
+{
+    return (pos != target) ? glm::normalize(target - pos) : glm::vec3();
+}
+
 const glm::mat4& Camera::GetViewMatrix() const
 {
     return viewMatrix;

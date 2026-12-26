@@ -1,12 +1,18 @@
 #include "physics/object.hpp"
 
+
 #include "constraints/distance_constraint.hpp"
 #include "constraints/mouse_constraint.hpp"
+
 #include "mesh/linemesh.hpp"
 #include "mesh/mesh.hpp"
 #include "mesh/meshes.hpp"
-#include "physics/pointmass.hpp"
 #include "mesh/trimesh.hpp"
+
+#include "physics/pointmass.hpp"
+
+#include "graphics/camera.hpp"
+
 
 #include <array>
 #include <cstddef>
@@ -88,6 +94,13 @@ void DynamicObject::UpdateMouseConstraints(const Triangle &t, glm::vec3 p)
         m->UpdateMousePosition(p);
         m->Activate(vertices, t[i]);
     }
+
+    initialGrabPoint = p;
+}
+
+void DynamicObject::UpdateDragPlaneNormal(Camera &camera)
+{
+    dragPlaneNormal = camera.GetLookDirection();
 }
 
 float DynamicObject::GetMass() const
@@ -120,7 +133,7 @@ bool DynamicObject::CheckCollision(Ray &ray)
             vs[t[2]].position
         };
 
-        std::optional<glm::vec3> p = ray.Intersects(triangle);
+        std::optional<glm::vec3> p = ray.IntersectsTriangle(triangle);
         if (p)
         {
             UpdateMouseConstraints(t, p.value());
@@ -131,11 +144,16 @@ bool DynamicObject::CheckCollision(Ray &ray)
     return false;
 }
 
-void DynamicObject::UpdateDrag(Ray &ray)
+void DynamicObject::UpdateDrag(Ray &ray, Camera &camera)
 {
+    UpdateDragPlaneNormal(camera);
+
     for (int i = 0; i < 3; i++)
     {
-        ((MouseConstraint*)constraints[i])->UpdateMousePosition(ray.pos);
+        if (ray.IntersectsPlane(initialGrabPoint, dragPlaneNormal))
+        {
+            ((MouseConstraint*)constraints[i])->UpdateMousePosition(ray.IntersectsPlane(initialGrabPoint, dragPlaneNormal).value());
+        }
     }
 }
 

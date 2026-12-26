@@ -85,11 +85,11 @@ bool World::Initialize(Window &window)
 
 void World::PhysicsUpdate(float deltaTime)
 {
-    { // mouse thingies with DynamicObject
+    { // Dynamic object dragging.
         static bool isDragging = false;
         if (Inputs::MouseButtonPressed(0))
         {
-            Ray ray = Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
+            Ray ray = Ray::MouseRay(PixelToScreenSpace(Inputs::GetMousePosition()), camera); //Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
             for (DynamicObject &o : objects) if (o.CheckCollision(ray))
             {
                 isDragging = true;
@@ -104,8 +104,8 @@ void World::PhysicsUpdate(float deltaTime)
 
         if (isDragging)
         {
-            Ray ray = Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
-            for (DynamicObject &o : objects) o.UpdateDrag(ray);
+            Ray ray = Ray::MouseRay(PixelToScreenSpace(Inputs::GetMousePosition()), camera); //Ray(glm::vec3(PixelToWorldSpace(Inputs::GetMousePosition()), 0.0f));
+            for (DynamicObject &o : objects) o.UpdateDrag(ray, camera);
         }
     }
 

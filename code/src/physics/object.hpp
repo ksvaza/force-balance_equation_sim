@@ -1,11 +1,18 @@
 #pragma once
 
-#include "geometry/boundingbox.hpp"
+
 #include "constraints/constraint.hpp"
+
+#include "geometry/boundingbox.hpp"
 #include "geometry/ray.hpp"
+
 #include "mesh/trimesh.hpp"
 #include "mesh/linemesh.hpp"
+
 #include "physics/pointmass.hpp"
+
+#include "graphics/camera.hpp"
+
 
 #include <glm/ext/vector_float3.hpp>
 #include <vector>
@@ -29,7 +36,15 @@ protected:
     void LoadDistanceConstraints(const Linemesh &mesh);
     void LoadVertices(const Trimesh &mesh);
 
+    // Mouse dragging
+    // --------------------------------
+
+    glm::vec3 initialGrabPoint = glm::vec3();
+    glm::vec3 dragPlaneNormal = glm::vec3();
+
+
     void UpdateMouseConstraints(const Triangle &t, glm::vec3 p);
+    void UpdateDragPlaneNormal(Camera &camera);
 
 public:
     DynamicObject() = default;
@@ -47,7 +62,7 @@ public:
 
     void Deselect();
     bool CheckCollision(Ray &ray);
-    void UpdateDrag(Ray &ray);
+    void UpdateDrag(Ray &ray, Camera &camera);
 
     void LoadTrimesh(const Trimesh &mesh);
 

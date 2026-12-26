@@ -42,6 +42,9 @@ public:
     void UpdateFovy(float fovy);
     void UpdatePosition(glm::vec3 pos);
 
+    glm::vec3 GetPosition() const;
+    glm::vec3 GetLookDirection() const;
+
     const glm::mat4& GetViewMatrix() const;
     const glm::mat4& GetProjectionMatrix() const;
 };
