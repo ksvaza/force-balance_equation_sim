@@ -4,11 +4,10 @@
 #include <vector>
 
 #include "geometry/boundingbox.hpp"
+#include "graphics/camera.hpp"
 #include "mesh/linemesh.hpp"
 #include "physics/object.hpp"
-#include "mesh/trimesh.hpp"
 #include "graphics/texture.hpp"
-#include "mesh/trimesh.hpp"
 #include "platform/window.hpp"
 
 class World
@@ -25,6 +24,7 @@ private:
     float scale = 2.0f;
 
     Window* window = 0;
+    Camera camera = Camera();
 
     void PopulateDefault();
 

@@ -8,6 +8,8 @@ struct Window
     int width = 0;
     int height = 0;
 
+    bool aspectChanged = true;
+
     int Create(int width, int height, const char* title);
     void Delete();
     int SetIcon(const char* path);
@@ -15,5 +17,6 @@ struct Window
     void Close();
     void UpdateSize();
     float AspectRatio();
+    bool AspectChanged();
     void EndFrame();
 };

@@ -8,7 +8,6 @@
 #include "mesh/trimesh.hpp"
 #include "platform/window.hpp"
 
-#include <cstdio>
 #include <glad/glad.h>
 #include <glm/detail/qualifier.hpp>
 #include <glm/ext/matrix_clip_space.hpp>
@@ -16,6 +15,7 @@
 #include <glm/ext/vector_float2.hpp>
 #include <glm/ext/vector_float3.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/trigonometric.hpp>
 
 void World::Delete()
 {
@@ -71,6 +71,9 @@ bool World::Initialize(Window &window)
 
     boundMesh.Rebuild();
 
+    float fovy = glm::radians(45.0f);
+    camera = Camera(window, fovy, glm::vec3(0.0f, 0.0f, scale / glm::tan(fovy / 2.0f)));
+
     this->window = &window;
 
     return true;
@@ -115,7 +118,9 @@ void World::PhysicsUpdate(float deltaTime)
 void World::Draw()
 {
     if (!window) return;
-    Window &w = *window;
+    //Window &w = *window;
+
+    camera.UpdateMatricies();
 
     // Draw objects
     // ----------------------------------------------------------------
@@ -123,16 +128,8 @@ void World::Draw()
     Shader &sh = pointShader;
     sh.Use();
     sh.SetInt("diffuseTexture", 0);
-    sh.SetMat4
-    (
-        "view",
-        glm::lookAt(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f))
-    );
-    sh.SetMat4
-    (
-        "projection",
-        glm::ortho(scale * w.AspectRatio(), -scale * w.AspectRatio(), -scale, scale, 0.1f, 10.0f)
-    );
+    sh.SetMat4("view", camera.GetViewMatrix());
+    sh.SetMat4("projection", camera.GetProjectionMatrix());
     sh.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
 
     pointtex.Bind(0);
@@ -146,16 +143,8 @@ void World::Draw()
 
     Shader &sg = boundShader;
     sg.Use();
-    sg.SetMat4
-    (
-        "view",
-        glm::lookAt(glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f))
-    );
-    sg.SetMat4
-    (
-        "projection",
-        glm::ortho(scale * w.AspectRatio(), -scale * w.AspectRatio(), -scale, scale, 0.1f, 10.0f)
-    );
+    sg.SetMat4("view", camera.GetViewMatrix());
+    sg.SetMat4("projection", camera.GetProjectionMatrix());
     sg.SetMat4("model", glm::translate(glm::mat4(1.0f), glm::vec3()));
     sg.SetVec3("colour", glm::vec3(0.0f, 1.0f, 0.0f));
 

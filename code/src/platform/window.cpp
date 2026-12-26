@@ -70,7 +70,14 @@ void Window::Close()
 
 void Window::UpdateSize()
 {
-    glfwGetFramebufferSize(handle, &width, &height);
+    int w, h;
+
+    glfwGetFramebufferSize(handle, &w, &h);
+
+    if ((width != w) || (height != h)) aspectChanged = true;
+    width = w;
+    height = h;
+
     glViewport(0, 0, width, height);
 }
 
@@ -83,8 +90,14 @@ float Window::AspectRatio()
     return (float)width / (float)height;
 }
 
+bool Window::AspectChanged()
+{
+    return aspectChanged;
+}
+
 void Window::EndFrame()
 {
+    aspectChanged = false;
     glfwSwapBuffers(handle);
     glfwPollEvents();
 }

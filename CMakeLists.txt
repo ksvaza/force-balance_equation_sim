@@ -42,6 +42,7 @@ target_sources(sim PRIVATE
     code/src/constraints/constraint.cpp
     code/src/mesh/meshes.cpp
     code/src/constraints/mouse_constraint.cpp
+    code/src/graphics/camera.cpp
 )
 
 target_include_directories(sim PRIVATE
