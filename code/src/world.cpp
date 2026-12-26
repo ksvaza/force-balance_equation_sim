@@ -33,14 +33,14 @@ void World::PopulateDefault()
 {
     bounds.CreateCentre(glm::vec3(0.0f), glm::vec3(5.0f, 3.0f, 0.0f));
 
-    Trimesh tm = Trimesh::Cloth(glm::vec2(1.5f), 5, 5);
+    Trimesh tm = Trimesh::Cloth(glm::vec2(1.5f), 7, 7);
     Trimesh tm2 = Trimesh::Hexagon(0.75f, glm::vec3(-1.0f, 0.0f, 0.0f));
     DynamicObject
         o(tm, 0.5f),
         o2(tm2, 0.5f)
     ;
     o.FixVertex(0);
-    o.FixVertex(4);
+    o.FixVertex(6);
     o.SetBounds(bounds);
     o2.SetBounds(bounds);
     objects.push_back(o);
