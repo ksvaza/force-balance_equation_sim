@@ -78,6 +78,7 @@ void Inputs::Update()
     {
         Mouse.MouseDeltaPosition = glm::vec2(0.0f, 0.0f);
     }
+    Mouse.MouseScrollOffset = glm::vec2();
 }
 
 void Inputs::SetMouseStatus(Window& window, GLenum status)
