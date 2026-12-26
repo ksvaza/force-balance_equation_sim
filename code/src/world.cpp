@@ -49,6 +49,10 @@ void World::PopulateDefault()
 
 bool World::Initialize(Window &window)
 {
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_POLYGON_OFFSET_FILL);
+    glPolygonOffset(1.0f, 1.0f);
+
     if (pointShader.Create("res/shaders/world.vert", "res/shaders/world.frag") != 0)
     {
         return false;
