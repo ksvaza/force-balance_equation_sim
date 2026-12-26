@@ -76,7 +76,7 @@ bool World::Initialize(Window &window)
     boundMesh.Rebuild();
 
     float fovy = glm::radians(45.0f);
-    camera = Camera(window, fovy, glm::vec3(0.0f, 0.0f, scale / glm::tan(fovy / 2.0f)));
+    camera = Camera(window, fovy, scale / glm::tan(fovy / 2.0f), glm::vec3());
 
     this->window = &window;
 
@@ -123,6 +123,12 @@ void World::Draw()
 {
     if (!window) return;
     //Window &w = *window;
+
+    // Input handling
+    // ----------------------------------------------------------------
+
+    camera.Zoom(Inputs::GetMouseScroll());
+    if (Inputs::MouseButtonDown(1)) camera.Orbit(Inputs::GetMouseDelta());
 
     camera.UpdateMatricies();
 

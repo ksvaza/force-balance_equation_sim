@@ -15,6 +15,11 @@ private:
     glm::vec3 target = glm::vec3(0.0f, 0.0f, 0.0f);
     glm::vec3 up = glm::vec3(0.0f, 1.0f, 0.0f);
 
+    // or-bits
+    float yaw = glm::radians(0.0f);
+    float pitch = glm::radians(0.0f);
+    float d = 5.0f;
+
     float fovy = glm::radians(45.0f);
 
     Window* window = 0;
@@ -22,11 +27,16 @@ private:
     void UpdateProjectionMatrix();
     void UpdateViewMatrix();
 
+    void UpdateOrbit();
+
 public:
     Camera() = default;
     ~Camera() = default;
 
-    explicit Camera(Window& window, float fovy = glm::radians(45.0f), glm::vec3 pos  = glm::vec3(0.0f, 0.0f, 5.0f));
+    explicit Camera(Window& window, float fovy = glm::radians(45.0f), float radius = 5.0f, glm::vec3 pos  = glm::vec3(0.0f, 0.0f, 0.0f));
+
+    void Orbit(glm::vec2 delta);
+    void Zoom(glm::vec2 scroll);
 
     void UpdateMatricies();
     void UpdateFovy(float fovy);
